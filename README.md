@@ -52,6 +52,8 @@ Outputs in `results/`: `table_{binary,multi}_{imbalanced,smote}.csv` (Tables III
 
 See `RESULTS.md`, which is generated from `results/`.
 
+> **Coming back to this project? Start with [`PROJECT_LOG.md`](PROJECT_LOG.md)**: decisions, file map, key numbers and TODO.
+
 ## Paper
 
 - **Draft:** [`paper/main.pdf`](paper/main.pdf), built from `paper/main.tex` (IEEE conference template, 6 pages). The tables are generated automatically from `results/`.
