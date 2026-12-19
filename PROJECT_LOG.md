@@ -56,6 +56,9 @@ Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
 | `select_ensemble.py` | Model selection: train 2023, validate 2024 (never touches 2025) |
 | `test_pipeline.py` | Leakage tests (target = next day; train dates < test dates) |
 | `make_figures.py` | Paper figures + LaTeX tables generated from the CSVs |
+| `tune.py` | LGBM/XGB random search (2023 train → 2024 val, MCC) → `tuned_params.json`, `results/tuning_log.csv` |
+| `aggregate_seeds.py` | `results/seed_*/` → `results/multiseed_*.csv` + `paper/tables/multiseed_*.tex` (mean ± std) |
+| `colab_seeds.ipynb` | Colab notebook: tune → 5 seeds → aggregate → figures → zip download (resumable via Drive) |
 | `results/` | `table_*.csv`, `cm_*.png`, `roc_*.png`, `shap_*.png`, `summary.json` (class counts, feature list) |
 | `results_selection.txt` | 2024 validation scores used to choose Vote-XLCL |
 | `run_log.txt` | Log of the full run |
@@ -74,17 +77,17 @@ Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
 7. Drew paper figures following the dataviz palette rules, and fixed layout problems after viewing every figure.
 8. Wrote the 6-page LaTeX paper and checked every claim against the result CSVs (three wording fixes made). Fixed the SHAP axis label and regenerated only the SHAP plots (LGBM is deterministic, so the numbers are unchanged).
 9. Added the dataset to the repo with attribution and pushed (commit `e74dd4e`).
+10. Added `PROJECT_LOG.md` (commit `2e0392d`).
+11. Added the persistence baseline (in every table, with McNemar), `--seed/--params/--out` options, `tune.py` (random search on 2023→2024, MCC), `aggregate_seeds.py` (mean ± std + count of seeds with significant McNemar) and `colab_seeds.ipynb`. All were smoke-tested with tiny settings; the full tuning and seed runs were **deliberately not run locally**, at the user's choice, and will run on Colab.
 
 ## 7. TODO (in priority order)
 - [ ] **Author names and affiliations** in `paper/main.tex` (placeholders now).
 - [ ] **Literature review:** read the 7 cited papers yourself and add 2–5 more (search terms are in `PAPER_GUIDE.md`). Cite only papers you have read.
 - [ ] **Check the reference `dhakaaqi2026`** (marked `% TODO` in main.tex): find its authors and year on Zenodo (DOI 10.5281/zenodo.25134096).
 - [ ] **Choose a venue** (ECCE, ICCIT, ICECTE, ICREST, STI…) and check its page limit and template.
-- [ ] Optional, but makes the paper stronger:
-  - Run 5 seeds and report mean ± std (change `SEED` in `aqi_pipeline.py` and loop).
-  - Tune LightGBM and XGB with `GridSearchCV` + `TimeSeriesSplit` on 2023–24 only.
-  - Add a persistence baseline ("tomorrow = today's category"). Reviewers often ask for it.
-  - Make a real district map with a shapefile (current map = scatter plot of centroids).
+- [ ] **Run `colab_seeds.ipynb` on Google Colab** (tuning + 5 seeds, about 3–4 h; the code is ready and smoke-tested). Then unzip the results into the repo and ask Claude to update the paper: Tables III–VI → tuned seed-96 run plus mean ± std tables, the Persistence row, Table II → tuned parameters, the abstract/results numbers, and this log.
+- [x] Persistence baseline added (2026-12-19): binary Acc 0.895 / MF1 0.882 / MCC 0.764; multi Acc 0.742 / MF1 0.707 / MCC 0.643 (deterministic, no training). The current paper text does **not** include it yet.
+- [ ] Optional: a real district map with a shapefile (the current map is a scatter plot of centroids).
 - [ ] An AI-assistance disclosure, if the venue requires one.
 
 ## 8. Gotchas

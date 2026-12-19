@@ -16,3 +16,13 @@ def test_no_leakage():
     assert f.loc[tr, "target_date"].max() < f.loc[~tr, "target_date"].min()
     Xtr, Xte, ytr, yte = split(f, feats, "y_multi")
     assert len(Xtr) + len(Xte) == len(f) and set(np.unique(ytr)) == set(range(5))
+
+
+def test_persistence_baseline():
+    from aqi_pipeline import persistence
+    f, feats = make_features(load())
+    te = f.target_date.dt.year >= 2025
+    p = persistence(f, "binary")
+    assert len(p) == te.sum() and set(np.unique(p)) <= {0, 1}
+    assert (p == (f.loc[te, "AQI_Level"] > 150).values).all()
+    assert set(np.unique(persistence(f, "multi"))) <= set(range(5))

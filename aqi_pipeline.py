@@ -80,12 +80,14 @@ def split(f, feats, ycol, test_year=2025):
     return f.loc[tr, feats].values, f.loc[~tr, feats].values, f.loc[tr, ycol].values, f.loc[~tr, ycol].values
 
 
-def models(n_classes, quick=False):
+def models(n_classes, quick=False, params=None):
+    """params: optional {"XGB": {...}, "LGBM": {...}} from tune.py; also used inside the ensembles."""
     n_est = 50 if quick else 200
-    xgb = lambda: XGBClassifier(n_estimators=n_est, max_depth=6, learning_rate=0.1,
-                                random_state=SEED, eval_metric="logloss", n_jobs=-1, verbosity=0)
-    lgbm = lambda: LGBMClassifier(n_estimators=n_est, learning_rate=0.05, num_leaves=31,
-                                  random_state=SEED, n_jobs=-1, verbose=-1)
+    p = params or {}
+    xgb = lambda: XGBClassifier(**{"n_estimators": n_est, "max_depth": 6, "learning_rate": 0.1, **p.get("XGB", {}),
+                                   "random_state": SEED, "eval_metric": "logloss", "n_jobs": -1, "verbosity": 0})
+    lgbm = lambda: LGBMClassifier(**{"n_estimators": n_est, "learning_rate": 0.05, "num_leaves": 31, **p.get("LGBM", {}),
+                                     "random_state": SEED, "n_jobs": -1, "verbose": -1})
     cat = lambda: CatBoostClassifier(iterations=n_est, depth=6, random_state=SEED, verbose=0,
                                      thread_count=-1)
     rf = lambda: RandomForestClassifier(n_estimators=n_est // 2, random_state=SEED, n_jobs=-1)
@@ -148,7 +150,13 @@ def plot_roc(curves, n_classes, path, title):
     plt.legend(fontsize=7); plt.tight_layout(); plt.savefig(path, dpi=200); plt.close()
 
 
-def run(task, f, feats, balanced, quick):
+def persistence(f, task, test_year=2025):
+    """Naive baseline: tomorrow's category = today's category (no training)."""
+    today = f.loc[f["target_date"].dt.year >= test_year, "AQI_Level"]
+    return (today > 150).astype(int).values if task == "binary" else pd.cut(today, MULTI_BINS, labels=False).astype(int).values
+
+
+def run(task, f, feats, balanced, quick, params=None):
     ycol, labels = ("y_bin", BIN_LABELS) if task == "binary" else ("y_multi", MULTI_LABELS)
     n = len(labels)
     Xtr, Xte, ytr, yte = split(f, feats, ycol)
@@ -157,12 +165,14 @@ def run(task, f, feats, balanced, quick):
         Xtr, ytr = SMOTE(random_state=SEED).fit_resample(Xtr, ytr)
     tag = f"{task}_{'smote' if balanced else 'imbalanced'}"
     rows, curves, fitted = {}, {}, {}
-    for name, m in models(n, quick).items():
+    for name, m in models(n, quick, params).items():
         t = time.time(); m.fit(Xtr, ytr); fit_s = time.time() - t
         proba = m.predict_proba(Xte); pred = proba.argmax(1)
         rows[name] = {**metrics(yte, pred, proba, n), "FitSec": fit_s}
         curves[name] = (yte, proba); fitted[name] = m
         print(f"  [{tag}] {name:24s} Acc={rows[name]['Acc']:.3f} MacroF1={rows[name]['MacroF1']:.3f} ({fit_s:.0f}s)", flush=True)
+    pred = persistence(f, task); proba = np.eye(n)[pred]  # one-hot "probabilities"
+    rows["Persistence"] = {**metrics(yte, pred, proba, n), "FitSec": 0.0}; curves["Persistence"] = (yte, proba)
     res = pd.DataFrame(rows).T.round(4)
     # McNemar exact test: proposed vs every other model (are the error sets different?)
     ok = curves[PROPOSED][1].argmax(1) == yte
@@ -191,15 +201,21 @@ def shap_plot(model, Xte, feats, tag):
 
 
 def main():
+    global SEED, OUT
     ap = argparse.ArgumentParser(); ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--data", default=DATA_DIR); a = ap.parse_args()
+    ap.add_argument("--data", default=DATA_DIR)
+    ap.add_argument("--seed", type=int, default=SEED, help="seed for SMOTE and all models")
+    ap.add_argument("--params", help="tuned_params.json from tune.py")
+    ap.add_argument("--out", default=OUT, help="output folder"); a = ap.parse_args()
+    SEED, OUT = a.seed, a.out
+    params = json.load(open(a.params)) if a.params else {}
     os.makedirs(OUT, exist_ok=True)
     f, feats = make_features(load(a.data))
     print(f"rows={len(f)} features={len(feats)}")
-    summary = {"features": feats, "class_counts": {}}
+    summary = {"features": feats, "class_counts": {}, "seed": SEED, "params": params}
     for task in ("binary", "multi"):
         for balanced in (False, True):
-            res, fitted, counts, (_, Xte) = run(task, f, feats, balanced, a.quick)
+            res, fitted, counts, (_, Xte) = run(task, f, feats, balanced, a.quick, params.get(task))
             tag = f"{task}_{'smote' if balanced else 'imbalanced'}"
             summary["class_counts"][tag] = counts
             if balanced: shap_plot(fitted[PROPOSED], Xte, feats, tag)

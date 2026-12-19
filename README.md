@@ -44,7 +44,12 @@ python make_figures.py                    # paper figures -> figures/, LaTeX tab
 cd paper && pdflatex main.tex && pdflatex main.tex   # builds paper/main.pdf
 ```
 
-To run it on Colab instead, upload the data folder, `pip install -r requirements.txt`, then `!python aqi_pipeline.py`.
+### Tuning + 5 seeds on Google Colab (recommended for the heavy runs)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pshawon/aqi-bd/blob/main/colab_seeds.ipynb)
+
+`colab_seeds.ipynb` runs `tune.py` (LightGBM/XGB random search, 2023→2024 only), then `aqi_pipeline.py` with 5 seeds (96, 7, 42, 123, 2025) using the tuned settings, then `aggregate_seeds.py` (mean ± std tables) and `make_figures.py`. Results are saved in Google Drive, so the notebook can resume after a disconnect. Expect roughly 3–4 hours on free Colab.
+
+Command-line options: `aqi_pipeline.py --seed N --params tuned_params.json --out results/seed_N`. Every table includes a **Persistence** baseline (tomorrow's category = today's).
 
 Outputs in `results/`: `table_{binary,multi}_{imbalanced,smote}.csv` (Tables III–VI style), `cm_*.png`, `roc_*.png`, `shap_*_smote.png` and `summary.json` (class counts and the feature list).
 
