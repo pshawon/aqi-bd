@@ -1,0 +1,54 @@
+# Next-Day Air-Quality Category Prediction for 64 Districts of Bangladesh with Ensemble Machine Learning
+
+This repository follows the same process as *"Towards Efficient and Scalable Ensemble Machine Learning Models for Lung Cancer Diagnosis"* (Paul et al., ECCE 2025), applied to air quality. The method has also been made stricter in the places where the reference paper could overstate its results.
+
+## Dataset
+
+**Bangladesh 64 Districts Daily Climate and AQI** (published April 2026). It has daily data for all 64 districts from 2023-01-01 to 2025-12-31: 70,144 rows, with no missing values and no duplicates.
+Columns: `Date, District, Latitude, Longitude, Avg_Temperature_C, Rainfall_mm, Max_Wind_Speed_kmh, PM10, PM2.5, AQI_Level`
+
+Put the 64 CSV files in `Bangladesh_64Districts_weather_Data/`. The data is not committed to this repository; cite the original dataset in the paper.
+
+## Task (two scales, as in the reference paper)
+
+| Task | Target (AQI of the **next** day) | Classes |
+|---|---|---|
+| Binary | US AQI > 150 (Unhealthy) vs ≤ 150 | 2 |
+| Multi-class | US EPA categories: Good / Moderate / USG / Unhealthy / Very Unhealthy+ | 5 (Very Unhealthy and Hazardous are merged because there are only 2 Hazardous days) |
+
+**Why next-day:** same-day AQI is calculated from that day's PM2.5 and PM10 (r = 0.92). Predicting it would be target leakage that gives meaningless 99%+ scores. All features use only data available on day *t*.
+
+## Process (mapped to the reference paper)
+
+| Reference paper (lung cancer) | This work (AQI) |
+|---|---|
+| Label encoding, duplicate removal | Category binning, duplicate check, per-district lag and rolling features (PM2.5, PM10 and AQI at lags 1–2 with 3- and 7-day means; weather; season sin/cos; lat/lon) |
+| Random 80/20 split | **Chronological split**: train on 2023–2024, test on 2025. A random split leaks information through day-to-day autocorrelation. |
+| SMOTE (on the whole dataset) | SMOTE **on the training set only**; the test set keeps its real distribution |
+| 11 ML models | DT, RF, GBC, LR, KNN, MLP, ADB, GNB, CatBoost, XGB, SVM, plus LightGBM |
+| Proposed Stacking LDXR | Stacking LDXR is **replicated as a baseline**. The proposed model is **Vote-XLCL** (soft voting of XGB, LightGBM, CatBoost and LR), chosen on a 2024 validation year (`select_ensemble.py`) and never on the test set |
+| Acc, P, R, F1, FPR, MCC, Kappa | The same metrics, plus **macro-F1** (fair to rare classes), ROC-AUC and a **McNemar test** of significance against each model |
+| Confusion matrix, ROC curves | The same, plus **SHAP** feature importance (the reference paper's stated future work) |
+
+## Run (a MacBook Air M2 is enough: the full run takes about 10–15 minutes, so Colab is not needed)
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q test_pipeline.py      # leakage checks
+python select_ensemble.py                 # model selection on the 2024 validation year
+python aqi_pipeline.py                    # full experiment -> results/
+python aqi_pipeline.py --quick            # 3-minute smoke run
+```
+
+To run it on Colab instead, upload the data folder, `pip install -r requirements.txt`, then `!python aqi_pipeline.py`.
+
+Outputs in `results/`: `table_{binary,multi}_{imbalanced,smote}.csv` (Tables III–VI style), `cm_*.png`, `roc_*.png`, `shap_*_smote.png` and `summary.json` (class counts and the feature list).
+
+## Results
+
+See `RESULTS.md`, which is generated from `results/`.
+
+## Paper guide
+
+See `PAPER_GUIDE.md`.

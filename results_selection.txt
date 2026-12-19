@@ -1,0 +1,21 @@
+y_multi          0      1      2      3      4
+target_date                                   
+2023         0.124  0.324  0.312  0.234  0.005
+2024         0.119  0.329  0.262  0.288  0.002
+2025         0.102  0.328  0.235  0.324  0.012
+y_multi LGBM                   {'Acc': 0.8469, 'MacroF1': 0.6854, 'MCC': 0.7888, 'AUC': 0.9728}
+y_multi XGB                    {'Acc': 0.8466, 'MacroF1': 0.6757, 'MCC': 0.7883, 'AUC': 0.9723}
+y_multi CB                     {'Acc': 0.8135, 'MacroF1': 0.6525, 'MCC': 0.7432, 'AUC': 0.9627}
+y_multi LR                     {'Acc': 0.8438, 'MacroF1': 0.6744, 'MCC': 0.7854, 'AUC': 0.9565}
+y_multi Stack-LDXR             {'Acc': 0.8263, 'MacroF1': 0.6617, 'MCC': 0.7604, 'AUC': 0.97}
+y_multi Stack-XLCL (LR meta)   {'Acc': 0.8422, 'MacroF1': 0.673, 'MCC': 0.7823, 'AUC': 0.9731}
+y_multi Vote-XLC               {'Acc': 0.8454, 'MacroF1': 0.6753, 'MCC': 0.7867, 'AUC': 0.9749}
+y_multi Vote-XLCL              {'Acc': 0.8511, 'MacroF1': 0.6794, 'MCC': 0.7946, 'AUC': 0.9767}
+y_bin LGBM                   {'Acc': 0.9451, 'MacroF1': 0.9334, 'MCC': 0.8668, 'AUC': 0.9868}
+y_bin XGB                    {'Acc': 0.9438, 'MacroF1': 0.9316, 'MCC': 0.8633, 'AUC': 0.9864}
+y_bin CB                     {'Acc': 0.9344, 'MacroF1': 0.9194, 'MCC': 0.8391, 'AUC': 0.9825}
+y_bin LR                     {'Acc': 0.9406, 'MacroF1': 0.9268, 'MCC': 0.8541, 'AUC': 0.9864}
+y_bin Stack-LDXR             {'Acc': 0.932, 'MacroF1': 0.9161, 'MCC': 0.8328, 'AUC': 0.9787}
+y_bin Stack-XLCL (LR meta)   {'Acc': 0.9413, 'MacroF1': 0.9281, 'MCC': 0.8563, 'AUC': 0.9859}
+y_bin Vote-XLC               {'Acc': 0.9432, 'MacroF1': 0.9308, 'MCC': 0.8616, 'AUC': 0.9863}
+y_bin Vote-XLCL              {'Acc': 0.9458, 'MacroF1': 0.934, 'MCC': 0.868, 'AUC': 0.9874}

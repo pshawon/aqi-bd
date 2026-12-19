@@ -1,0 +1,6 @@
+.venv/
+.DS_Store
+__pycache__/
+.pytest_cache/
+catboost_info/
+Bangladesh_64Districts_weather_Data/
