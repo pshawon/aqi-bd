@@ -1,4 +1,4 @@
-# Results (test set = all of 2025, 64 districts, 23,296 district-days)
+# Results (test set = all of 2025, 64 districts, 23,360 district-days)
 
 The proposed model is **Vote-XLCL** (soft voting of XGB, LightGBM, CatBoost and LR). Full tables are in `results/table_*.csv`.
 

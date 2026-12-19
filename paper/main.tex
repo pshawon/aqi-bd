@@ -1,0 +1,263 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,amsmath,booktabs,url,cite}
+\graphicspath{{../figures/}{../results/}}
+
+\begin{document}
+
+\title{Leakage-Free Ensemble Learning for Next-Day Air Quality Category Prediction Across 64 Districts of Bangladesh}
+
+% TODO: replace with real author names and affiliations
+\author{\IEEEauthorblockN{Author One}
+\IEEEauthorblockA{Department, University\\City, Bangladesh\\email@example.com}
+\and
+\IEEEauthorblockN{Author Two}
+\IEEEauthorblockA{Department, University\\City, Bangladesh\\email@example.com}}
+
+\maketitle
+
+\begin{abstract}
+Bangladesh had the second-highest national mean PM$_{2.5}$ concentration in the world in 2024, yet most machine learning (ML) studies of its air quality cover only a few stations around Dhaka. Many of them also predict the same-day Air Quality Index (AQI) from the same-day pollutant concentrations that define it, which overstates their performance. We formulate a leakage-free task: predicting the \emph{next-day} US-EPA AQI category for all 64 districts of Bangladesh from information available on the current day. Using 70{,}144 district-days (2023--2025), we train on 2023--2024 and test on the whole of 2025. We evaluate the task at two scales: a binary task (Unhealthy, AQI\,$>$\,150) and a five-class task. We compare twelve classifiers and two ensembles, each before and after SMOTE balancing of the training data. The proposed soft-voting ensemble of XGBoost, LightGBM, CatBoost and Logistic Regression (Vote-XLCL), selected on a 2024 validation year, achieves 0.938 accuracy, 0.863 MCC and 0.986 AUC on the binary task, and 0.846 accuracy, 0.786 MCC and 0.977 AUC on the five-class task. McNemar tests show that it significantly outperforms 11 of the 13 other models in every setting, though in three of the four settings not LightGBM alone. A stacking design transferred from prior work underperforms most single models. SMOTE leaves accuracy almost unchanged but doubles recall on the rare Very Unhealthy class (31.6\% to 63.2\%). SHAP analysis shows that the current day's PM$_{2.5}$ and PM$_{10}$, wind and rainfall drive the predictions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Air quality index, ensemble learning, Bangladesh, SMOTE, explainable AI, temporal validation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Fine particulate matter (PM$_{2.5}$) is the environmental risk factor with the largest health burden worldwide. The WHO 2021 guideline sets its annual mean at 5\,$\mu$g/m$^3$~\cite{who2021}. According to the 2024 World Air Quality Report, Bangladesh had the second-highest national annual mean PM$_{2.5}$ (78\,$\mu$g/m$^3$, about 15 times the guideline), and Dhaka was the third most polluted capital city~\cite{iqair2024}. An early warning that the \emph{next} day will be unhealthy lets people limit their exposure and lets authorities act. Such a warning is only useful if it is accurate and available for the whole country, not just the capital.
+
+Machine learning has been used widely for this purpose~\cite{shahriar2021,islam2024,tirink2025,xu2025}. However, three problems recur. First, coverage: Bangladeshi studies use one to three locations, mostly in and around Dhaka~\cite{shahriar2021,islam2024,mondal2024}. Second, \emph{target leakage}: the AQI is a deterministic function of pollutant concentrations, so predicting same-day AQI from same-day PM$_{2.5}$/PM$_{10}$ is largely a reconstruction rather than a forecast~\cite{islam2024,tirink2025}. Third, \emph{random splits} of autocorrelated daily series place nearly identical neighbouring days in both the training and test sets. This inflates scores further~\cite{tirink2025}.
+
+Recent work by Paul \emph{et al.}~\cite{paul2025} proposed a scalable stacking ensemble (LDXR) that performs consistently on both a binary and a multi-class medical dataset, and showed how class balancing changes classifier performance. We adopt the same two-scale, balanced-versus-imbalanced evaluation design and apply it to nationwide air quality, but under a stricter protocol. Our contributions are:
+\begin{itemize}
+\item A leakage-free, next-day AQI category prediction framework covering \emph{all 64 districts} of Bangladesh (2023--2025), with chronological training and testing.
+\item A comparison of 12 ML classifiers and two ensembles at two scales (binary and five-class), each with and without SMOTE, using macro-F1, MCC, $\kappa$, AUC and McNemar significance tests.
+\item A soft-voting ensemble (Vote-XLCL) that ranks first in every setting. We also report where ensembling does \emph{not} help significantly, and show with SHAP which drivers the model relies on.
+\end{itemize}
+Section~II reviews related work, Section~III describes the method, Section~IV presents the results and Section~V concludes.
+
+\section{Literature Review}
+Shahriar \emph{et al.}~\cite{shahriar2021} forecast daily PM$_{2.5}$ concentrations in Dhaka, Narayanganj and Gazipur (2013--2019) with ARIMA-ANN, ARIMA-SVM, principal component regression, Decision Tree (DT) and CatBoost. CatBoost gave the lowest test RMSE (12.4--13.1\,$\mu$g/m$^3$). Islam \emph{et al.}~\cite{islam2024} released an IoT-based AQI dataset for Dhaka and Gazipur (2017--2022, 155{,}406 records). They reported 97.2\% accuracy with a Random Forest (RF) classifier, but the same-day PM$_{2.5}$ and PM$_{10}$ readings from which the AQI is calculated are among the model inputs. Mondal \emph{et al.}~\cite{mondal2024} estimated the local AQI in Dhaka from smartphone images with an efficient deep CNN. Their approach complements sensor-based forecasting.
+
+Outside Bangladesh, T{\i}r{\i}nk~\cite{tirink2025} compared XGBoost, LightGBM and SVM for daily AQI in I\u{g}d{\i}r, Türkiye (2016--2024) and reported $R^2=0.999$ for XGBoost. That study used a random 80/20 split with same-day pollutant inputs. Xu \emph{et al.}~\cite{xu2025} stacked five gradient-boosted learners with a ridge meta-learner for Shenyang, China, tested on a later period (2024--2025) and interpreted the model with SHAP~\cite{lundberg2017}, reaching $R^2=0.94$. In the medical domain, Paul \emph{et al.}~\cite{paul2025} showed that a stacking ensemble of LR, DT, XGBoost and RF (LDXR), combined with SMOTE~\cite{chawla2002}, performed consistently on both binary and multi-class data. Recent public code also forecasts next-day AQI for Dhaka alone from the same source data used here~\cite{dhakaaqi2026}.
+
+In summary, existing work rarely combines (i) nationwide coverage, (ii) a next-day target that excludes same-day leakage, (iii) chronological testing, and (iv) a systematic two-scale study of class imbalance. This paper addresses all four.
+
+\section{Methodology}
+\subsection{Approach Overview}
+Fig.~\ref{fig:pipeline} summarises the pipeline. Daily records for the 64 districts are cleaned and turned into lagged features. The labels are the next day's AQI categories. The data are split by time, standardised, and optionally balanced with SMOTE on the training portion only. We then train 14 models and evaluate them on the held-out year 2025.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.85\textwidth]{fig1_pipeline.png}
+\caption{Approach overview: data processing, leakage-free target construction, chronological split, training-only balancing, model development and evaluation.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Dataset Description}
+We use the Bangladesh 64 Districts Daily Climate and AQI dataset~\cite{karim2026} (CC BY 4.0). It derives from the Open-Meteo weather and air-quality APIs~\cite{openmeteo} and contains daily mean temperature, rainfall, maximum wind speed, PM$_{10}$, PM$_{2.5}$ and US AQI, together with district coordinates. It covers 1 January 2023 to 31 December 2025 for all 64 districts (70{,}144 rows, with no missing values and no duplicates). Air quality is strongly seasonal (Fig.~\ref{fig:monthly}): the mean AQI exceeds 150 in January and February and falls to about 55 in July. It also varies strongly by location (Fig.~\ref{fig:map}). The north-western districts (Rajshahi, Naogaon, Meherpur, Nawabganj) exceed AQI\,150 on 43--45\% of days, while the Chittagong Hill Tracts and Sunamganj do so on only about 5\% of days.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\columnwidth]{fig_monthly_aqi.png}
+\caption{Monthly mean US AQI across the 64 districts, by year. The dashed lines mark the EPA category boundaries.}
+\label{fig:monthly}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\columnwidth]{fig_district_map.png}
+\caption{Share of days with AQI\,$>$\,150 in each district (2023--2025), plotted at the district centroids.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Target and Preprocessing}
+\textbf{Targets.} For district $d$ and day $t$, the label is derived from AQI$_{d,t+1}$ using the US EPA breakpoints~\cite{epa2024}: Good ($\le$50), Moderate (51--100), Unhealthy for Sensitive Groups (USG, 101--150), Unhealthy (151--200) and Very Unhealthy+ ($>$200). Very Unhealthy and Hazardous are merged because only two Hazardous days occur. The binary task asks whether AQI$_{d,t+1}>150$.
+
+\textbf{Features (27).} All features use only data up to day $t$: the current-day and lag-1/lag-2 values of PM$_{2.5}$, PM$_{10}$ and AQI; their 3- and 7-day rolling means; current-day and lag-1 temperature, rainfall and wind speed; the 3-day rainfall sum; the month encoded as $\sin$/$\cos$; the day of the week; and latitude and longitude. Lags and rolling statistics are computed within each district, and the first rows of each district that lack a complete history are removed.
+
+\textbf{Split, scaling and balancing.} The models are trained on all samples whose target date falls in 2023--2024 (46{,}336 samples) and tested on every 2025 target (23{,}360 samples). This mirrors operational use and prevents leakage through autocorrelation. A unit test verifies that every training target precedes every test target. Features are standardised with statistics from the training set only. SMOTE~\cite{chawla2002} is applied \emph{only} to the training set, so the test set keeps its real distribution (Table~\ref{tab:data}, Fig.~\ref{fig:classes}).
+
+\begin{table}[t]
+\caption{Class distribution (district-days) of the training and test sets.}
+\label{tab:data}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Class & Train (imbal.) & Train (SMOTE) & Test 2025 \\ \midrule
+\multicolumn{4}{l}{\emph{Binary}} \\
+AQI $\le$ 150 & 34{,}060 (73.5\%) & 34{,}060 & 15{,}528 (66.5\%) \\
+AQI $>$ 150 & 12{,}276 (26.5\%) & 34{,}060 & 7{,}832 (33.5\%) \\ \midrule
+\multicolumn{4}{l}{\emph{Multi-class}} \\
+Good & 5{,}630 (12.2\%) & 15{,}131 & 2{,}384 (10.2\%) \\
+Moderate & 15{,}131 (32.7\%) & 15{,}131 & 7{,}663 (32.8\%) \\
+USG & 13{,}299 (28.7\%) & 15{,}131 & 5{,}481 (23.5\%) \\
+Unhealthy & 12{,}112 (26.1\%) & 15{,}131 & 7{,}560 (32.4\%) \\
+Very Unhealthy+ & 164 (0.4\%) & 15{,}131 & 272 (1.2\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.9\columnwidth]{fig_class_distribution.png}
+\caption{Multi-class distribution (log scale) before and after SMOTE, and in the 2025 test set.}
+\label{fig:classes}
+\end{figure}
+
+\subsection{ML Algorithms}
+We evaluate twelve classifiers implemented in scikit-learn~\cite{pedregosa2011} and their native libraries: DT, RF, Gradient Boosting (GBC), Logistic Regression (LR), $k$-Nearest Neighbours (KNN), Multi-Layer Perceptron (MLP), AdaBoost (ADB), Gaussian Na\"{\i}ve Bayes (GNB), CatBoost (CB)~\cite{prokhorenkova2018}, XGBoost (XGB)~\cite{chen2016}, a linear Support Vector Machine (SVM) with Platt calibration, and LightGBM (LGBM)~\cite{ke2017}. As a transfer baseline, we re-implement the Stack-LDXR ensemble of~\cite{paul2025}: LR, DT, XGB and RF as level-0 learners and RF as the level-1 learner, trained with 5-fold stacking~\cite{wolpert1992}. Table~\ref{tab:hp} lists the hyperparameters.
+
+\begin{table}[t]
+\caption{Hyperparameters (random state 96 unless noted).}
+\label{tab:hp}
+\centering\footnotesize
+\begin{tabular}{p{0.17\columnwidth}p{0.73\columnwidth}}
+\toprule
+Model & Hyperparameters \\ \midrule
+DT & max\_depth=8 \\
+RF & n\_estimators=100 \\
+GBC & n\_estimators=100, max\_depth=3, max\_features=log2, random\_state=42 \\
+LR & L2, C=1.0, lbfgs, max\_iter=2000 \\
+KNN & k=5, weights=distance, Minkowski p=2 \\
+MLP & hidden=(64,32), ReLU, Adam, early stopping \\
+ADB & default (50 estimators) \\
+GNB & var\_smoothing=1e-9 \\
+CB & iterations=200, depth=6 \\
+XGB & n\_estimators=200, max\_depth=6, lr=0.1 \\
+SVM & LinearSVC C=1.0 + sigmoid calibration (3-fold) \\
+LGBM & n\_estimators=200, lr=0.05, num\_leaves=31 \\
+Stack-LDXR & level-0: LR, DT, XGB, RF; level-1: RF(100); cv=5 \\
+Vote-XLCL & XGB, LGBM, CB, LR as above; soft voting \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proposed Vote-XLCL Ensemble}
+Vote-XLCL (Fig.~\ref{fig:vote}) averages the class-probability vectors $p_k$ of four complementary learners: three gradient-boosting variants that differ in tree growth (level-wise XGB, leaf-wise LGBM and symmetric, ordered-boosting CB) and a linear LR model that adds a smooth, low-variance decision boundary. The prediction is $\hat y=\arg\max_c \frac{1}{4}\sum_k p_{k,c}$. To avoid tuning on the test set, we chose the ensemble design \emph{before} looking at 2025. We trained candidate designs (single boosters, LR-meta stacking, 3- and 4-member soft voting, and Stack-LDXR) on 2023 and compared them on 2024. Vote-XLCL was the best on 2024 for both tasks (multi-class accuracy 0.851, binary accuracy 0.946).
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.8\columnwidth]{fig2_vote_xlcl.png}
+\caption{Block diagram of the proposed Vote-XLCL soft-voting ensemble.}
+\label{fig:vote}
+\end{figure}
+
+\subsection{Performance Measures}
+We report accuracy (Acc) and weighted precision (P), recall (R) and F1 as in~\cite{paul2025}. Because weighted scores hide minority classes, we also report macro-F1 (MF1), the macro-averaged false positive rate (FPR), the Matthews correlation coefficient (MCC), Cohen's $\kappa$ (CK) and the one-vs-rest macro ROC-AUC. To test whether the proposed model's errors differ significantly from each competitor's, we use the exact McNemar test~\cite{mcnemar1947,dietterich1998} on the paired test predictions at $\alpha=0.05$.
+
+\section{Results and Discussion}
+\subsection{Binary Task}
+Tables~\ref{tab:bi} and~\ref{tab:bs} report the binary results. Without balancing, Vote-XLCL obtains Acc\,0.938, MF1\,0.931, MCC\,0.863 and AUC\,0.986. This is the best or tied-best value in every column, with LGBM a close second (Acc\,0.938, MCC\,0.861). The McNemar test shows that Vote-XLCL is significantly better than every model ($p<0.003$) \emph{except} LGBM ($p=0.42$). With SMOTE the ranking is unchanged (Acc\,0.938, MCC\,0.864, FPR\,0.060). The binary task is only moderately imbalanced (26.5\% positive), so balancing changes performance little. It slightly lowers the FPR of the proposed model (0.066 to 0.060) but hurts DT and especially Stack-LDXR (MCC 0.828 to 0.694).
+
+\begin{table}[t]
+\caption{Binary task, imbalanced training (test set: 2025).}
+\label{tab:bi}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Models & Acc & P & R & F1 & MF1 & FPR & MCC & CK & AUC \\ \midrule
+\csname @@input\endcsname tables/binary_imbalanced.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Binary task, SMOTE-balanced training.}
+\label{tab:bs}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Models & Acc & P & R & F1 & MF1 & FPR & MCC & CK & AUC \\ \midrule
+\csname @@input\endcsname tables/binary_smote.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Multi-Class Task}
+The five-class task is harder (Tables~\ref{tab:mi} and~\ref{tab:ms}). Without balancing, Vote-XLCL has the highest Acc (0.846), MCC (0.786), $\kappa$ (0.786) and AUC (0.977), and it differs significantly from every competitor, including XGB ($p=0.020$) and LGBM ($p=0.013$). Its macro-F1 (0.762), however, is below that of LR (0.804) and MLP (0.795), because it recognises the Very Unhealthy+ class poorly. With SMOTE, Vote-XLCL attains the best macro-F1 overall (0.798) while keeping Acc\,0.841 and AUC\,0.977. Here it is tied with LGBM ($p=0.90$) and XGB ($p=0.085$) in accuracy and better than the other eleven models ($p<10^{-19}$). The re-implemented Stack-LDXR ranks 10th or lower by accuracy in every setting. This shows that an ensemble design tuned on one domain does not automatically transfer to another.
+
+\begin{table}[t]
+\caption{Multi-class task, imbalanced training.}
+\label{tab:mi}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Models & Acc & P & R & F1 & MF1 & FPR & MCC & CK & AUC \\ \midrule
+\csname @@input\endcsname tables/multi_imbalanced.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Multi-class task, SMOTE-balanced training.}
+\label{tab:ms}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Models & Acc & P & R & F1 & MF1 & FPR & MCC & CK & AUC \\ \midrule
+\csname @@input\endcsname tables/multi_smote.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Impact of Data Balancing}
+Fig.~\ref{fig:compare} compares macro-F1 before and after SMOTE. In the multi-class task, SMOTE raises macro-F1 for the boosting models (CB 0.703 to 0.785, LGBM 0.743 to 0.786, Vote-XLCL 0.762 to 0.798) and for ADB (0.460 to 0.675). It lowers macro-F1 for LR, MLP, RF and Stack-LDXR. The confusion matrices (Fig.~\ref{fig:cm}) show where the gain comes from. Recall on Very Unhealthy+ rises from 31.6\% (86/272) to 63.2\% (172/272), while the larger classes lose a few points. For public-health warnings, where missing a very unhealthy day is the costliest error, this trade-off is favourable. All but one of the errors fall between \emph{adjacent} categories (for example, no Good day is predicted as USG or worse). This shows that the model's errors respect the ordinal structure of the AQI scale.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.8\textwidth]{fig_model_comparison.png}
+\caption{Macro-F1 on the 2025 test set for each model, with imbalanced and SMOTE-balanced training. $^\ast$ marks the proposed model.}
+\label{fig:compare}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\columnwidth]{cm_multi_imbalanced.png}\hfill
+\includegraphics[width=0.49\columnwidth]{cm_multi_smote.png}
+\caption{Confusion matrices of Vote-XLCL on the five-class task: (a) imbalanced, (b) SMOTE.}
+\label{fig:cm}
+\end{figure}
+
+\subsection{ROC Analysis and Explainability}
+Fig.~\ref{fig:roc} shows the ROC curves. Vote-XLCL has the highest AUC in all four settings (0.977--0.986). To make the model interpretable, we computed SHAP values~\cite{lundberg2017} for its LightGBM member on 2{,}000 test samples (Fig.~\ref{fig:shap}). The current day's PM$_{2.5}$ dominates, followed by PM$_{10}$ and the current AQI. Wind speed and rainfall come next; both disperse or wash out particulates. They are followed by the previous day's temperature, latitude and the seasonal term. These effects agree with known atmospheric processes. The ranking of latitude is consistent with the north-west to south-east gradient in Fig.~\ref{fig:map}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\columnwidth]{roc_binary_smote.png}\hfill
+\includegraphics[width=0.49\columnwidth]{roc_multi_smote.png}
+\caption{ROC curves (SMOTE training): (a) binary, (b) multi-class (micro-averaged one-vs-rest).}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.8\columnwidth]{shap_multi_smote.png}
+\caption{Mean $|$SHAP$|$ feature importance (five-class task, LightGBM member of Vote-XLCL).}
+\label{fig:shap}
+\end{figure}
+
+\subsection{Discussion and Limitations}
+Our scores (0.84--0.94 accuracy) are lower than the 97--100\% often reported for AQI classification~\cite{islam2024,tirink2025}. This is expected: our task is a true one-day-ahead forecast, evaluated on an unseen year whose class mix has shifted (Unhealthy targets rose from 23.4\% in 2023 to 32.4\% in 2025). Gains from ensembling are real but small, and they are not always significant against a well-tuned LightGBM. We therefore present Vote-XLCL as a robust default rather than a large improvement. The study has four limitations. The data are model-derived (Open-Meteo/CAMS) rather than ground-monitor measurements. The forecast horizon is one day. The results come from a single random seed. Finally, the hyperparameters were set manually rather than by exhaustive search.
+
+\section{Conclusion and Future Work}
+We presented a leakage-free framework for predicting next-day AQI categories in all 64 districts of Bangladesh, evaluated on a held-out year at two label scales, with and without SMOTE. The proposed Vote-XLCL ensemble achieved the best or tied-best results in every setting (binary: Acc\,0.938, AUC\,0.986; five-class: Acc\,0.846, AUC\,0.977). SMOTE doubled the detection rate of Very Unhealthy days. SHAP analysis showed that the model relies on physically plausible drivers. Future work will add spatial models that share information across neighbouring districts, multi-day horizons, satellite aerosol optical depth, and validation against ground-station data. The code, data and figures are publicly available at \url{https://github.com/pshawon/aqi-bd}.
+
+\begin{thebibliography}{99}
+\bibitem{who2021} World Health Organization, \emph{WHO Global Air Quality Guidelines: Particulate Matter (PM$_{2.5}$ and PM$_{10}$), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon Monoxide}. Geneva: WHO, 2021.
+\bibitem{iqair2024} IQAir, ``2024 World Air Quality Report,'' IQAir AG, 2025.
+\bibitem{shahriar2021} S. A. Shahriar, I. Kayes, K. Hasan, M. Hasan, R. Islam, N. R. Awang, Z. Hamzah, A. E. Rak, and M. A. Salam, ``Potential of ARIMA-ANN, ARIMA-SVM, DT and CatBoost for atmospheric PM$_{2.5}$ forecasting in Bangladesh,'' \emph{Atmosphere}, vol. 12, no. 1, p. 100, 2021, doi: 10.3390/atmos12010100.
+\bibitem{islam2024} M. M. Islam, F. A. Jibon, M. M. Tarek, M. H. Kanchan, and S. U. P. Shakil, ``A real-time dataset of air quality index monitoring using IoT and machine learning in the perspective of Bangladesh,'' \emph{Data in Brief}, vol. 55, p. 110578, 2024, doi: 10.1016/j.dib.2024.110578.
+\bibitem{mondal2024} J. J. Mondal, M. F. Islam, R. Islam, N. K. Rhidi, S. Newaz, M. A. Manab, A. B. M. A. A. Islam, and J. Noor, ``Uncovering local aggregated air quality index with smartphone captured images leveraging efficient deep convolutional neural network,'' \emph{Scientific Reports}, vol. 14, p. 1627, 2024, doi: 10.1038/s41598-023-51015-1.
+\bibitem{tirink2025} S. T{\i}r{\i}nk, ``Machine learning-based forecasting of air quality index under long-term environmental patterns: A comparative approach with XGBoost, LightGBM, and SVM,'' \emph{PLOS ONE}, vol. 20, no. 10, p. e0334252, 2025, doi: 10.1371/journal.pone.0334252.
+\bibitem{xu2025} Z. Xu, H. Zhang, A. Zhai, C. Kong, and J. Zhang, ``Stacking ensemble learning and SHAP-based insights for urban air quality forecasting: Evidence from Shenyang and global implications,'' \emph{Atmosphere}, vol. 16, no. 7, p. 776, 2025, doi: 10.3390/atmos16070776.
+\bibitem{paul2025} S. P. Paul, A. D. Purkayastha, K. Fatema, S. Akter, M. Hasan, and M. D. Hossain, ``Towards efficient and scalable ensemble machine learning models for lung cancer diagnosis,'' in \emph{Proc. Int. Conf. Electrical, Computer and Communication Engineering (ECCE)}, Chattogram, Bangladesh, 2025.
+\bibitem{dhakaaqi2026} ``Dhaka-AQI-Forecasting: next-day AQI forecasting and meteorological feature ablation in Dhaka, Bangladesh (2023--2025),'' software, v1.0.0, Zenodo, doi: 10.5281/zenodo.25134096. % TODO: verify authors/year on Zenodo
+\bibitem{karim2026} R. Karim, ``Bangladesh 64 Districts Daily Climate and Air Quality (AQI) Dataset (2023--2025),'' Mendeley Data, V1, 2026, doi: 10.17632/rd5cdx9shp.1.
+\bibitem{openmeteo} Open-Meteo, ``Air Quality API,'' [Online]. Available: \url{https://open-meteo.com/en/docs/air-quality-api}
+\bibitem{epa2024} U.S. Environmental Protection Agency, ``Technical assistance document for the reporting of daily air quality -- the Air Quality Index (AQI),'' 2024.
+\bibitem{chawla2002} N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, ``SMOTE: Synthetic minority over-sampling technique,'' \emph{J. Artif. Intell. Res.}, vol. 16, pp. 321--357, 2002.
+\bibitem{pedregosa2011} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{prokhorenkova2018} L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush, and A. Gulin, ``CatBoost: Unbiased boosting with categorical features,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 31, 2018.
+\bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD}, 2016, pp. 785--794.
+\bibitem{ke2017} G. Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 30, 2017.
+\bibitem{wolpert1992} D. H. Wolpert, ``Stacked generalization,'' \emph{Neural Networks}, vol. 5, no. 2, pp. 241--259, 1992.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 30, 2017.
+\bibitem{mcnemar1947} Q. McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \emph{Psychometrika}, vol. 12, no. 2, pp. 153--157, 1947.
+\bibitem{dietterich1998} T. G. Dietterich, ``Approximate statistical tests for comparing supervised classification learning algorithms,'' \emph{Neural Computation}, vol. 10, no. 7, pp. 1895--1923, 1998.
+\end{thebibliography}
+
+\end{document}

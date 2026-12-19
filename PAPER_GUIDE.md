@@ -1,5 +1,7 @@
 # Paper guide: section by section
 
+> **Status:** a full draft is in `paper/main.tex` and `paper/main.pdf`. Before submitting, you still need to: (1) add real author names and affiliations; (2) read the 7 related-work papers yourself and expand Section II to 8–12 papers; (3) check the reference marked `TODO` (authors of the Dhaka-AQI-Forecasting code); (4) adjust the template to the target venue.
+
 Working title: **"Leakage-Free Ensemble Learning for Next-Day Air Quality Category Prediction Across 64 Districts of Bangladesh"**
 
 Use the same IEEE conference template (two columns, 5–6 pages) as the reference paper.
@@ -49,8 +51,8 @@ F. Metrics: Acc, P, R, F1 (weighted), macro-F1, specificity, FPR, MCC, Cohen's �
 Summarise the gains and their limits. Future work: spatial models (GNN across districts), multi-day horizons, satellite AOD inputs, and deep sequence models (LSTM/TFT).
 
 ## Honesty checklist (reviewers look for these)
-- [ ] No test-set tuning: model selection uses only `select_ensemble.py` on 2024.
-- [ ] SMOTE applied only to the training data.
-- [ ] Results are reported exactly as produced, including cases where the proposed model does not win.
+- [x] No test-set tuning: model selection uses only `select_ensemble.py` on 2024.
+- [x] SMOTE applied only to the training data.
+- [x] Results are reported exactly as produced, including cases where the proposed model does not win.
 - [ ] The dataset is cited with its DOI, and the code link (this repository) is included in the paper.
 - [ ] Any AI-assistance disclosure follows the venue's policy.

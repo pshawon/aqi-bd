@@ -7,7 +7,8 @@ This repository follows the same process as *"Towards Efficient and Scalable Ens
 **Bangladesh 64 Districts Daily Climate and AQI** (published April 2026). It has daily data for all 64 districts from 2023-01-01 to 2025-12-31: 70,144 rows, with no missing values and no duplicates.
 Columns: `Date, District, Latitude, Longitude, Avg_Temperature_C, Rainfall_mm, Max_Wind_Speed_kmh, PM10, PM2.5, AQI_Level`
 
-Put the 64 CSV files in `Bangladesh_64Districts_weather_Data/`. The data is not committed to this repository; cite the original dataset in the paper.
+The 64 CSV files are in `Bangladesh_64Districts_weather_Data/`. They are redistributed unchanged under the dataset's **CC BY 4.0** license.
+**Source:** R. Karim, "Bangladesh 64 Districts Daily Climate and Air Quality (AQI) Dataset (2023–2025)", Mendeley Data, V1, 2026, doi:[10.17632/rd5cdx9shp.1](https://doi.org/10.17632/rd5cdx9shp.1). The data was derived from the Open-Meteo API. Please cite the original dataset if you use it.
 
 ## Task (two scales, as in the reference paper)
 
@@ -39,6 +40,8 @@ python -m pytest -q test_pipeline.py      # leakage checks
 python select_ensemble.py                 # model selection on the 2024 validation year
 python aqi_pipeline.py                    # full experiment -> results/
 python aqi_pipeline.py --quick            # 3-minute smoke run
+python make_figures.py                    # paper figures -> figures/, LaTeX tables -> paper/tables/
+cd paper && pdflatex main.tex && pdflatex main.tex   # builds paper/main.pdf
 ```
 
 To run it on Colab instead, upload the data folder, `pip install -r requirements.txt`, then `!python aqi_pipeline.py`.
@@ -49,6 +52,8 @@ Outputs in `results/`: `table_{binary,multi}_{imbalanced,smote}.csv` (Tables III
 
 See `RESULTS.md`, which is generated from `results/`.
 
-## Paper guide
+## Paper
 
-See `PAPER_GUIDE.md`.
+- **Draft:** [`paper/main.pdf`](paper/main.pdf), built from `paper/main.tex` (IEEE conference template, 6 pages). The tables are generated automatically from `results/`.
+- **Figures:** in `figures/`: pipeline (Fig. 1), Vote-XLCL block diagram, monthly seasonality, district map, class distribution and model comparison. Confusion matrices, ROC curves and SHAP plots are in `results/`.
+- **Writing guide and checklist:** `PAPER_GUIDE.md`.

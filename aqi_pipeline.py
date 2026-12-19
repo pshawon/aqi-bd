@@ -187,7 +187,7 @@ def shap_plot(model, Xte, feats, tag):
     if isinstance(sv, list): sv = np.abs(np.stack(sv)).mean(0)   # multi-class: mean |SHAP| over classes
     elif sv.ndim == 3: sv = np.abs(sv).mean(2)
     shap.summary_plot(sv, sample, feature_names=feats, show=False, plot_type="bar", max_display=15)
-    plt.tight_layout(); plt.savefig(f"{OUT}/shap_{tag}.png", dpi=200); plt.close()
+    plt.xlabel("mean |SHAP value|"); plt.tight_layout(); plt.savefig(f"{OUT}/shap_{tag}.png", dpi=200); plt.close()
 
 
 def main():

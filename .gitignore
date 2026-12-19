@@ -3,4 +3,6 @@
 __pycache__/
 .pytest_cache/
 catboost_info/
-Bangladesh_64Districts_weather_Data/
+paper/*.aux
+paper/*.log
+paper/*.out
