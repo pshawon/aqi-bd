@@ -1,5 +1,7 @@
 # Project log and resume guide
 
+> **Quick start → [`RESUME.md`](RESUME.md).** This file is the detailed history.
+
 Start here when you come back to this project. This file records what was done, why each decision was made, where every file is, and what is left.
 
 Last updated: 2026-12-21
@@ -7,20 +9,22 @@ Last updated: 2026-12-21
 ---
 
 ## 1. Project in one paragraph
-This project predicts **tomorrow's** US-EPA AQI category for all **64 districts of Bangladesh**. It follows the process of the reference paper *"Towards Efficient and Scalable Ensemble ML Models for Lung Cancer Diagnosis"* (Paul et al., ECCE 2025): a binary and a multi-class task, imbalanced vs SMOTE training, 11+ baseline models and an ensemble. The method is made stricter than the reference paper so that the results hold up in peer review. The output is a 6-page IEEE draft in `paper/main.pdf`.
+This project predicts **tomorrow's** US-EPA AQI category for all **64 districts of Bangladesh**. It follows the process of the reference paper *"Towards Efficient and Scalable Ensemble ML Models for Lung Cancer Diagnosis"* (Paul et al., ECCE 2025): a binary and a multi-class task, imbalanced vs SMOTE training, 11+ baseline models and an ensemble. The method is made stricter than the reference paper so that the results hold up in peer review. The outputs are a 6-page IEEE draft (`paper/main.pdf`) and a 46-page thesis version (`paper/thesis.pdf`).
 
 ## 2. Resume in 5 minutes
 ```bash
 cd AQIResearch                      # or: git clone https://github.com/pshawon/aqi-bd.git
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt     # also install pymupdf if you want to render PDF pages to images
-python -m pytest -q test_pipeline.py          # 1 passed = no leakage
+python -m pytest -q test_pipeline.py          # 2 passed = no leakage + baseline OK
 python aqi_pipeline.py --quick                # 3 min smoke test
-python aqi_pipeline.py                        # full run, about 10-15 min on a MacBook Air M2 -> results/
+# Full runs / tuning / seeds: use colab_seeds.ipynb on Colab (do NOT run heavy jobs locally)
 python make_figures.py                        # figures/ + paper/tables/*.tex
+python thesis_figures.py                      # figures/thesis/ (plots only)
 cd paper && pdflatex main.tex && pdflatex main.tex   # -> paper/main.pdf
+pdflatex thesis.tex && pdflatex thesis.tex && pdflatex thesis.tex   # -> paper/thesis.pdf
 ```
-Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
+Tested with Python 3.9.6 on macOS (M2, 16 GB). The final numbers come from Colab (see Gotchas).
 
 ## 3. Key decisions and why (don't undo these without a reason)
 | Decision | Why |
@@ -33,7 +37,8 @@ Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
 | Stack-LDXR from the reference paper kept as a baseline | Shows that the reference paper's design doesn't transfer to this domain, which is an honest and useful finding |
 | SVM = LinearSVC + calibration | Kernel SVC is too slow on more than 50k rows (marked as a `shortcut:` comment in the code) |
 | McNemar test + macro-F1 added | Reviewers distrust accuracy alone; these show whether the gains are significant and fair to rare classes |
-| Fixed hyperparameters (no grid search) | Saves time; listed as a limitation in the paper |
+| Only LGBM/XGB tuned (random search, 30 iter, 2023→2024 MCC) | They drive both ensembles; other models keep standard settings (listed as a limitation) |
+| Vote-XLCL not re-selected after tuning | Re-selecting after seeing 2025 would be snooping |
 
 ## 4. Key numbers (FINAL: tuned LGBM/XGB, 5 seeds on Colab; test year 2025, n = 23,360)
 Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RESULTS.md` and `results/multiseed_*.csv`.
@@ -56,7 +61,7 @@ Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RES
 |---|---|
 | `aqi_pipeline.py` | Main experiment: load, features, split, SMOTE, 14 models, metrics, McNemar, confusion matrices, ROC, SHAP |
 | `select_ensemble.py` | Model selection: train 2023, validate 2024 (never touches 2025) |
-| `test_pipeline.py` | Leakage tests (target = next day; train dates < test dates) |
+| `test_pipeline.py` | Tests: no leakage (target = next day; train dates < test dates) + persistence baseline |
 | `make_figures.py` | Paper figures + LaTeX tables generated from the CSVs |
 | `tune.py` | LGBM/XGB random search (2023 train → 2024 val, MCC) → `tuned_params.json`, `results/tuning_log.csv` |
 | `aggregate_seeds.py` | `results/seed_*/` → `results/multiseed_*.csv` + `paper/tables/multiseed_*.tex` (mean ± std) |
@@ -70,6 +75,7 @@ Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RES
 | `paper/main.tex`, `paper/main.pdf` | 6-page IEEE draft; the tables are pulled in from `paper/tables/*.tex` |
 | `Bangladesh_64Districts_weather_Data/` | Dataset (64 CSVs), CC BY 4.0, Karim 2026, DOI 10.17632/rd5cdx9shp.1 |
 | `README.md` / `RESULTS.md` / `PAPER_GUIDE.md` | Overview, results summary, section-by-section writing guide |
+| `RESUME.md` / `CLAUDE.md` / `CHANGELOG.md` / `docs/REFERENCES.md` | Resume page, rules for Claude sessions, commit history, citation checklist |
 
 ## 6. Work log
 1. Studied the reference paper's process (binary + multi-class, SMOTE, 11 models + Stacking LDXR, Acc/P/R/F1/FPR/MCC/κ).
@@ -85,10 +91,12 @@ Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RES
 11. Added the persistence baseline (in every table, with McNemar), `--seed/--params/--out` options, `tune.py` (random search on 2023→2024, MCC), `aggregate_seeds.py` (mean ± std + count of seeds with significant McNemar) and `colab_seeds.ipynb`. All were smoke-tested with tiny settings; the full tuning and seed runs were **deliberately not run locally**, at the user's choice, and will run on Colab.
 12. 2026-12-21: the user ran `colab_seeds.ipynb` on Colab. The results (`aqi_colab_results/`) were merged into `results/`, `paper/tables/` and `tuned_params.json`. A bug in `fig_model_comparison` was fixed: the panels shared a y-axis, so the binary panel showed the multi-class model names, and the earlier draft was affected. Added a compact mean ± std table (`aggregate_seeds.compact`). Rewrote the abstract, methods (tuning, persistence, seeds), results (new "Robustness across seeds" subsection), limitations and conclusion, and checked every number against the CSVs. Removed the redundant class-distribution figure and merged the ROC and SHAP figures to stay at 6 pages. Deleted the outdated `run_log.txt` (the untuned run); the per-seed logs are in `results/seed_*.log`.
 13. 2026-12-21: wrote a **thesis-style version** (`paper/thesis.tex` → `thesis.pdf`, 46 pages): title page, declaration and acknowledgement placeholders, abstract, abbreviations, 7 chapters (Introduction with RQ1–RQ5; Background and literature with a comparison table; Study area and data with EDA; Methodology with equations; Results; Discussion; Conclusion) and appendices (five-seed tables, reproducibility). New `thesis_figures.py` (plots only, no training) adds the correlation heatmap, boxplots by next-day class, district×month heatmap, class share by year, tuning progress, seed stability, plus the McNemar and descriptive-statistics tables. Added well-known method references (Breiman, Friedman, Freund–Schapire, Cover–Hart, Cortes–Vapnik, Platt, Rumelhart, Hyndman, He–Garcia, Bergstra–Bengio, Matthews, Cohen, Fawcett, Dietterich 2000, Inness/CAMS) **from memory: verify these before submitting**.
+14. 2026-12-21: added resume docs: `RESUME.md` (start here), `CLAUDE.md` (rules auto-loaded by Claude Code), `CHANGELOG.md`, `docs/REFERENCES.md`; refreshed this log, README and PAPER_GUIDE.
 
 ## 7. TODO (in priority order)
 - [ ] **Author names and affiliations** in `paper/main.tex`, and the title-page placeholders (student, ID, supervisor, department, university, date, acknowledgement) in `paper/thesis.tex`.
 - [ ] **Literature review:** read the 7 cited papers yourself and add 2–5 more (search terms are in `PAPER_GUIDE.md`). Cite only papers you have read.
+- [ ] **Verify the method references (section B)** in the thesis (checklist: `docs/REFERENCES.md`).
 - [ ] **Check the reference `dhakaaqi2026`** (marked `% TODO` in main.tex): find its authors and year on Zenodo (DOI 10.5281/zenodo.25134096).
 - [ ] **Choose a venue** (ECCE, ICCIT, ICECTE, ICREST, STI…) and check its page limit and template.
 - [x] Colab run done (2026-12-21): tuning + 5 seeds. Results merged and the paper fully updated (abstract, Table II tuned parameters, Tables III–VI seed 96 with a Persistence row, new Table VII mean ± std, all text numbers). The paper is 6 pages.

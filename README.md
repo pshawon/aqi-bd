@@ -1,5 +1,7 @@
 # Next-Day Air-Quality Category Prediction for 64 Districts of Bangladesh with Ensemble Machine Learning
 
+> **Coming back to this project? Start with [`RESUME.md`](RESUME.md).**
+
 This repository follows the same process as *"Towards Efficient and Scalable Ensemble Machine Learning Models for Lung Cancer Diagnosis"* (Paul et al., ECCE 2025), applied to air quality. The method has also been made stricter in the places where the reference paper could overstate its results.
 
 ## Dataset
