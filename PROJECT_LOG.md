@@ -66,6 +66,7 @@ Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RES
 | `results/` | `table_*.csv`, `cm_*.png`, `roc_*.png`, `shap_*.png`, `summary.json` (class counts, feature list) |
 | `results_selection.txt` | 2024 validation scores used to choose Vote-XLCL |
 | `figures/` | Fig. 1 pipeline, Fig. 2 Vote-XLCL, monthly AQI, district map, class distribution, model comparison |
+| `paper/thesis.tex`, `paper/thesis.pdf`, `thesis_figures.py`, `figures/thesis/` | Thesis-style long version (46 pages) and its extra figures |
 | `paper/main.tex`, `paper/main.pdf` | 6-page IEEE draft; the tables are pulled in from `paper/tables/*.tex` |
 | `Bangladesh_64Districts_weather_Data/` | Dataset (64 CSVs), CC BY 4.0, Karim 2026, DOI 10.17632/rd5cdx9shp.1 |
 | `README.md` / `RESULTS.md` / `PAPER_GUIDE.md` | Overview, results summary, section-by-section writing guide |
@@ -83,9 +84,10 @@ Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RES
 10. Added `PROJECT_LOG.md` (commit `2e0392d`).
 11. Added the persistence baseline (in every table, with McNemar), `--seed/--params/--out` options, `tune.py` (random search on 2023→2024, MCC), `aggregate_seeds.py` (mean ± std + count of seeds with significant McNemar) and `colab_seeds.ipynb`. All were smoke-tested with tiny settings; the full tuning and seed runs were **deliberately not run locally**, at the user's choice, and will run on Colab.
 12. 2026-12-21: the user ran `colab_seeds.ipynb` on Colab. The results (`aqi_colab_results/`) were merged into `results/`, `paper/tables/` and `tuned_params.json`. A bug in `fig_model_comparison` was fixed: the panels shared a y-axis, so the binary panel showed the multi-class model names, and the earlier draft was affected. Added a compact mean ± std table (`aggregate_seeds.compact`). Rewrote the abstract, methods (tuning, persistence, seeds), results (new "Robustness across seeds" subsection), limitations and conclusion, and checked every number against the CSVs. Removed the redundant class-distribution figure and merged the ROC and SHAP figures to stay at 6 pages. Deleted the outdated `run_log.txt` (the untuned run); the per-seed logs are in `results/seed_*.log`.
+13. 2026-12-21: wrote a **thesis-style version** (`paper/thesis.tex` → `thesis.pdf`, 46 pages): title page, declaration and acknowledgement placeholders, abstract, abbreviations, 7 chapters (Introduction with RQ1–RQ5; Background and literature with a comparison table; Study area and data with EDA; Methodology with equations; Results; Discussion; Conclusion) and appendices (five-seed tables, reproducibility). New `thesis_figures.py` (plots only, no training) adds the correlation heatmap, boxplots by next-day class, district×month heatmap, class share by year, tuning progress, seed stability, plus the McNemar and descriptive-statistics tables. Added well-known method references (Breiman, Friedman, Freund–Schapire, Cover–Hart, Cortes–Vapnik, Platt, Rumelhart, Hyndman, He–Garcia, Bergstra–Bengio, Matthews, Cohen, Fawcett, Dietterich 2000, Inness/CAMS) **from memory: verify these before submitting**.
 
 ## 7. TODO (in priority order)
-- [ ] **Author names and affiliations** in `paper/main.tex` (placeholders now).
+- [ ] **Author names and affiliations** in `paper/main.tex`, and the title-page placeholders (student, ID, supervisor, department, university, date, acknowledgement) in `paper/thesis.tex`.
 - [ ] **Literature review:** read the 7 cited papers yourself and add 2–5 more (search terms are in `PAPER_GUIDE.md`). Cite only papers you have read.
 - [ ] **Check the reference `dhakaaqi2026`** (marked `% TODO` in main.tex): find its authors and year on Zenodo (DOI 10.5281/zenodo.25134096).
 - [ ] **Choose a venue** (ECCE, ICCIT, ICECTE, ICREST, STI…) and check its page limit and template.
