@@ -6,3 +6,4 @@ catboost_info/
 paper/*.aux
 paper/*.log
 paper/*.out
+aqi_colab_results/

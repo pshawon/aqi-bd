@@ -1,18 +1,24 @@
-# Results (test set = all of 2025, 64 districts, 23,360 district-days)
+# Results (final: tuned LGBM/XGB, 5 seeds, run on Google Colab)
 
-The proposed model is **Vote-XLCL** (soft voting of XGB, LightGBM, CatBoost and LR). Full tables are in `results/table_*.csv`.
+The test set is all of 2025: 64 districts, 23,360 district-days. The proposed model is **Vote-XLCL** (soft voting of XGB, LightGBM, CatBoost and LR); its design was fixed on the 2024 validation year *before* tuning.
+Seeds: 96 (main run, `results/table_*.csv`), 7, 42, 123 and 2025 (`results/seed_*/`). Mean ± std over seeds is in `results/multiseed_*.csv`. Tuned settings are in `tuned_params.json`.
 
-| Setting | Acc | Weighted F1 | Macro-F1 | MCC | κ | AUC | Best single model (Acc) | McNemar p vs it |
-|---|---|---|---|---|---|---|---|---|
-| Binary, imbalanced | **0.938** | 0.939 | 0.931 | 0.863 | 0.863 | 0.986 | LGBM 0.938 | 0.42 (n.s.) |
-| Binary, SMOTE | **0.938** | 0.938 | 0.931 | 0.864 | 0.863 | 0.986 | LGBM 0.936 | 0.078 (n.s.) |
-| Multi-class, imbalanced | **0.846** | 0.843 | 0.762 | 0.786 | 0.786 | 0.977 | XGB 0.843 | 0.020 |
-| Multi-class, SMOTE | 0.841 | 0.840 | **0.798** | 0.781 | 0.781 | 0.977 | LGBM 0.841 | 0.90 (n.s.) |
+## Mean ± std over 5 seeds (accuracy / macro-F1)
+| Setting | Vote-XLCL | Tuned XGB | Tuned LGBM | Persistence (tomorrow = today) |
+|---|---|---|---|---|
+| Binary, imbalanced | **0.939±0.000** / **0.932** | 0.937 / 0.929 | 0.938 / 0.931 | 0.895 / 0.882 |
+| Binary, SMOTE | **0.937±0.001** / **0.931** | 0.936 / 0.930 | **0.937** / **0.931** | 0.895 / 0.882 |
+| Multi, imbalanced | 0.844±0.001 / 0.768 | **0.845** / 0.769 | 0.840 / 0.718 | 0.742 / 0.707 |
+| Multi, SMOTE | 0.833±0.001 / **0.798** | **0.835** / 0.797 | 0.830 / 0.792 | 0.742 / 0.707 |
 
-Points to make in the paper:
-- Vote-XLCL ranks first or tied for first in every setting and has the highest AUC everywhere. It is **significantly** better (p < 0.05) than 11 of the 13 other models in every setting. In 3 of the 4 settings, however, it is **not** significantly better than LightGBM. Report this honestly.
-- The Stacking LDXR from the reference paper does **not** transfer: it ranks below most single models (for example, binary SMOTE Acc 0.867).
-- SMOTE has little effect on accuracy, but it raises multi-class macro-F1 from 0.762 to **0.798**. This improves recall for the rare *Very Unhealthy+* class, which matters most for public-health warnings.
-- All errors fall between neighbouring categories (see `results/cm_multi_smote.png`).
-- SHAP: today's PM2.5 and PM10 dominate, followed by today's AQI, wind speed and rainfall. These effects make physical sense.
-- Model selection was done on 2024 only (`results_selection.txt`).
+## What to say in the paper (honestly)
+- Vote-XLCL is the **only model in the top 2 of all 20 runs** (4 settings × 5 seeds). It ranks first in 9 of them and has the **highest mean AUC in every setting** (0.976–0.986).
+- **Tuned XGBoost matches it on the 5-class task**: it is ahead by 0.1–0.2 points, but significantly better in only 2 of the 10 five-class runs (both with SMOTE). The ensemble was *not* re-selected after seeing 2025, to avoid data snooping.
+- The **persistence baseline** is beaten by +4.4 points (binary) and +10.2 points (5-class).
+- **Stack-LDXR** from the reference paper ranks 10th or lower of 15 in every setting.
+- **SMOTE** (seed 96, 5-class) raises Very Unhealthy+ recall from **29.8% (81/272) to 81.3% (221/272)**. The cost is more false alarms (Unhealthy predicted as Very Unhealthy+ rises from 22 to 141).
+- **SHAP:** today's PM2.5, then PM10, then today's AQI, then rainfall, then the 3/7-day PM2.5 means.
+- Run variation is small (accuracy std ≤ 0.003 for Vote-XLCL, XGB and LGBM).
+
+## Environment (Colab)
+See `results/colab_versions.txt` (scikit-learn 1.6.1, XGBoost 3.4.1, LightGBM 4.6.0, CatBoost 1.2.10).

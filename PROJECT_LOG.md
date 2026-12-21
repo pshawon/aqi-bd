@@ -2,7 +2,7 @@
 
 Start here when you come back to this project. This file records what was done, why each decision was made, where every file is, and what is left.
 
-Last updated: 2026-12-19
+Last updated: 2026-12-21
 
 ---
 
@@ -35,19 +35,21 @@ Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
 | McNemar test + macro-F1 added | Reviewers distrust accuracy alone; these show whether the gains are significant and fair to rare classes |
 | Fixed hyperparameters (no grid search) | Saves time; listed as a limitation in the paper |
 
-## 4. Key numbers (test year 2025, n = 23,360 district-days)
-| Setting | Vote-XLCL Acc | Macro-F1 | MCC | AUC | Significant vs LGBM? |
-|---|---|---|---|---|---|
-| Binary, imbalanced | 0.938 | 0.931 | 0.863 | 0.986 | No (p=0.42) |
-| Binary, SMOTE | 0.938 | 0.931 | 0.864 | 0.986 | No (p=0.078) |
-| Multi, imbalanced | 0.846 | 0.762 | 0.786 | 0.977 | **Yes (p=0.013)** |
-| Multi, SMOTE | 0.841 | **0.798** | 0.781 | 0.977 | No (p=0.90) |
+## 4. Key numbers (FINAL: tuned LGBM/XGB, 5 seeds on Colab; test year 2025, n = 23,360)
+Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RESULTS.md` and `results/multiseed_*.csv`.
 
-- SMOTE raises Very Unhealthy+ recall from **31.6% (86/272) to 63.2% (172/272)**.
-- Stack-LDXR ranks 10th or lower by accuracy in every setting.
-- The north-west (Rajshahi, Naogaon, Meherpur, Nawabganj) has AQI > 150 on 43–45% of days; the Chittagong Hill Tracts and Sunamganj on about 5%.
-- SHAP top features: today's PM2.5, then PM10, then AQI, then wind, then rain.
-- Train set: 46,336 samples. Features: 27. Unhealthy share of targets: 23.4% (2023) rising to 32.4% (2025), a distribution shift.
+| Setting | Vote-XLCL | Tuned XGB | Tuned LGBM | Persistence |
+|---|---|---|---|---|
+| Binary, imbalanced | **0.939±0.000** | 0.937 | 0.938 | 0.895 |
+| Binary, SMOTE | **0.937±0.001** | 0.936 | 0.937 | 0.895 |
+| Multi, imbalanced | 0.844±0.001 | **0.845** | 0.840 | 0.742 |
+| Multi, SMOTE | 0.833±0.001 (best macro-F1 0.798) | **0.835** | 0.830 | 0.742 |
+
+- **Headline (honest):** Vote-XLCL is the only model in the top 2 of all 20 runs, has the best AUC everywhere, and beats persistence by 4.4/10.2 points. Tuned XGB ties it on the 5-class task (significant in only 2/10 runs).
+- SMOTE (seed 96): Very Unhealthy+ recall rises from 29.8% to 81.3%.
+- Stack-LDXR ranks 10th or lower of 15 in every setting.
+- SHAP: PM2.5 > PM10 > AQI > rainfall > PM2.5 rolling means.
+- The district facts are unchanged: the north-west has AQI > 150 on 43–45% of days; the Chittagong Hill Tracts and Sunamganj on about 5%.
 
 ## 5. File map
 | Path | What it is |
@@ -58,10 +60,11 @@ Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
 | `make_figures.py` | Paper figures + LaTeX tables generated from the CSVs |
 | `tune.py` | LGBM/XGB random search (2023 train → 2024 val, MCC) → `tuned_params.json`, `results/tuning_log.csv` |
 | `aggregate_seeds.py` | `results/seed_*/` → `results/multiseed_*.csv` + `paper/tables/multiseed_*.tex` (mean ± std) |
+| `tuned_params.json` | Tuned LGBM/XGB settings per task (from Colab); `_*_val_MCC` = 2024 validation score |
+| `results/seed_*/`, `results/multiseed_*.csv` | Per-seed outputs and their mean ± std |
 | `colab_seeds.ipynb` | Colab notebook: tune → 5 seeds → aggregate → figures → zip download (resumable via Drive) |
 | `results/` | `table_*.csv`, `cm_*.png`, `roc_*.png`, `shap_*.png`, `summary.json` (class counts, feature list) |
 | `results_selection.txt` | 2024 validation scores used to choose Vote-XLCL |
-| `run_log.txt` | Log of the full run |
 | `figures/` | Fig. 1 pipeline, Fig. 2 Vote-XLCL, monthly AQI, district map, class distribution, model comparison |
 | `paper/main.tex`, `paper/main.pdf` | 6-page IEEE draft; the tables are pulled in from `paper/tables/*.tex` |
 | `Bangladesh_64Districts_weather_Data/` | Dataset (64 CSVs), CC BY 4.0, Karim 2026, DOI 10.17632/rd5cdx9shp.1 |
@@ -79,14 +82,15 @@ Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
 9. Added the dataset to the repo with attribution and pushed (commit `e74dd4e`).
 10. Added `PROJECT_LOG.md` (commit `2e0392d`).
 11. Added the persistence baseline (in every table, with McNemar), `--seed/--params/--out` options, `tune.py` (random search on 2023→2024, MCC), `aggregate_seeds.py` (mean ± std + count of seeds with significant McNemar) and `colab_seeds.ipynb`. All were smoke-tested with tiny settings; the full tuning and seed runs were **deliberately not run locally**, at the user's choice, and will run on Colab.
+12. 2026-12-21: the user ran `colab_seeds.ipynb` on Colab. The results (`aqi_colab_results/`) were merged into `results/`, `paper/tables/` and `tuned_params.json`. A bug in `fig_model_comparison` was fixed: the panels shared a y-axis, so the binary panel showed the multi-class model names, and the earlier draft was affected. Added a compact mean ± std table (`aggregate_seeds.compact`). Rewrote the abstract, methods (tuning, persistence, seeds), results (new "Robustness across seeds" subsection), limitations and conclusion, and checked every number against the CSVs. Removed the redundant class-distribution figure and merged the ROC and SHAP figures to stay at 6 pages. Deleted the outdated `run_log.txt` (the untuned run); the per-seed logs are in `results/seed_*.log`.
 
 ## 7. TODO (in priority order)
 - [ ] **Author names and affiliations** in `paper/main.tex` (placeholders now).
 - [ ] **Literature review:** read the 7 cited papers yourself and add 2–5 more (search terms are in `PAPER_GUIDE.md`). Cite only papers you have read.
 - [ ] **Check the reference `dhakaaqi2026`** (marked `% TODO` in main.tex): find its authors and year on Zenodo (DOI 10.5281/zenodo.25134096).
 - [ ] **Choose a venue** (ECCE, ICCIT, ICECTE, ICREST, STI…) and check its page limit and template.
-- [ ] **Run `colab_seeds.ipynb` on Google Colab** (tuning + 5 seeds, about 3–4 h; the code is ready and smoke-tested). Then unzip the results into the repo and ask Claude to update the paper: Tables III–VI → tuned seed-96 run plus mean ± std tables, the Persistence row, Table II → tuned parameters, the abstract/results numbers, and this log.
-- [x] Persistence baseline added (2026-12-19): binary Acc 0.895 / MF1 0.882 / MCC 0.764; multi Acc 0.742 / MF1 0.707 / MCC 0.643 (deterministic, no training). The current paper text does **not** include it yet.
+- [x] Colab run done (2026-12-21): tuning + 5 seeds. Results merged and the paper fully updated (abstract, Table II tuned parameters, Tables III–VI seed 96 with a Persistence row, new Table VII mean ± std, all text numbers). The paper is 6 pages.
+- [x] Persistence baseline is in every table and in the text.
 - [ ] Optional: a real district map with a shapefile (the current map is a scatter plot of centroids).
 - [ ] An AI-assistance disclosure, if the venue requires one.
 
@@ -94,5 +98,6 @@ Tested with Python 3.9.6 on macOS (M2, 16 GB). Colab is **not** needed.
 - `select_ensemble.py` must be run from the repo root (it imports `aqi_pipeline`). Don't use `python -I`.
 - LaTeX tables use `\csname @@input\endcsname` because a plain `\input` inside `tabular` breaks `\bottomrule`.
 - Build with `pdflatex`. `tectonic` fails on the IEEE Times fonts.
-- If you re-run `aqi_pipeline.py`, the numbers may shift slightly in the last decimal (multi-threaded boosting). If they change, re-run `make_figures.py` and update the numbers written in the text of `main.tex`, `RESULTS.md` and this file.
+- The final numbers come from **Colab** (`results/colab_versions.txt`: XGBoost 3.4.1 etc.). Local runs with other library versions can differ slightly. If you re-run, re-run `aggregate_seeds.py` and `make_figures.py`, then update the numbers written in the text of `main.tex`, `RESULTS.md` and this file.
+- The Colab download folder `aqi_colab_results/` is git-ignored; its contents are already merged into the repo.
 - Never change the model choice based on 2025 test scores. That would be data snooping.

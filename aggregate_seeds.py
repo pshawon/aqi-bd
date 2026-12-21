@@ -37,6 +37,26 @@ def aggregate(root):
         print(f"== {tag} ({len(runs)} seeds)\n{mean[['Acc', 'MacroF1', 'MCC', 'AUC']].round(4).to_string()}\n")
 
 
+def compact(root, models=("Vote-XLCL (proposed)", "XGB", "LGBM", "CB", "LR", "Stack-LDXR", "Persistence")):
+    """One wide table: Acc and Macro-F1 (mean ± std over seeds) for key models in all 4 settings.
+    A dagger marks models significantly different from the proposed one (McNemar p<0.05) in >= 3 seeds."""
+    rows = {m: [] for m in models}
+    for tag in TAGS:
+        d = pd.read_csv(f"{root}/multiseed_{tag}.csv", header=[0, 1], index_col=0)
+        sig = d[[c for c in d.columns if c[0] == "McNemar_sig_seeds"][0]]
+        best = {c: d[("mean", c)].max() for c in ("Acc", "MacroF1")}
+        for m in models:
+            for c in ("Acc", "MacroF1"):
+                mu, sd = d.loc[m, ("mean", c)], d.loc[m, ("std", c)]
+                txt = f"{mu:.3f}$\\pm${sd:.3f}"
+                if f"{mu:.3f}" == f"{best[c]:.3f}": txt = f"\\textbf{{{txt}}}"
+                if c == "Acc" and sig[m] >= 3: txt += "$^\\dagger$"
+                rows[m].append(txt)
+    lines = [m.replace(" (proposed)", "$^\\ast$") + " & " + " & ".join(v) + " \\\\" for m, v in rows.items()]
+    open("paper/tables/multiseed_compact.tex", "w").write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--root", default="results")
-    aggregate(ap.parse_args().root)
+    root = ap.parse_args().root
+    aggregate(root); compact(root)

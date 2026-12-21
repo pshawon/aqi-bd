@@ -1,0 +1,134 @@
+{
+ "features": [
+  "Latitude",
+  "Longitude",
+  "Avg_Temperature_C",
+  "Rainfall_mm",
+  "Max_Wind_Speed_kmh",
+  "PM10",
+  "PM2.5",
+  "AQI_Level",
+  "PM2.5_lag1",
+  "PM2.5_lag2",
+  "PM2.5_roll3",
+  "PM2.5_roll7",
+  "PM10_lag1",
+  "PM10_lag2",
+  "PM10_roll3",
+  "PM10_roll7",
+  "AQI_Level_lag1",
+  "AQI_Level_lag2",
+  "AQI_Level_roll3",
+  "AQI_Level_roll7",
+  "Avg_Temperature_C_lag1",
+  "Rainfall_mm_lag1",
+  "Max_Wind_Speed_kmh_lag1",
+  "Rain_roll3",
+  "month_sin",
+  "month_cos",
+  "dow"
+ ],
+ "class_counts": {
+  "binary_imbalanced": {
+   "train": [
+    34060,
+    12276
+   ],
+   "test": [
+    15528,
+    7832
+   ]
+  },
+  "binary_smote": {
+   "train": [
+    34060,
+    34060
+   ],
+   "test": [
+    15528,
+    7832
+   ]
+  },
+  "multi_imbalanced": {
+   "train": [
+    5630,
+    15131,
+    13299,
+    12112,
+    164
+   ],
+   "test": [
+    2384,
+    7663,
+    5481,
+    7560,
+    272
+   ]
+  },
+  "multi_smote": {
+   "train": [
+    15131,
+    15131,
+    15131,
+    15131,
+    15131
+   ],
+   "test": [
+    2384,
+    7663,
+    5481,
+    7560,
+    272
+   ]
+  }
+ },
+ "seed": 2025,
+ "params": {
+  "binary": {
+   "LGBM": {
+    "colsample_bytree": 0.9557335479153838,
+    "learning_rate": 0.036019334783737485,
+    "min_child_samples": 79,
+    "n_estimators": 226,
+    "num_leaves": 76,
+    "reg_lambda": 0.00731776340215932,
+    "subsample": 0.9442267619146626,
+    "subsample_freq": 1
+   },
+   "_LGBM_val_MCC": 0.8685,
+   "XGB": {
+    "colsample_bytree": 0.9544323217846016,
+    "learning_rate": 0.010083920905159693,
+    "max_depth": 7,
+    "min_child_weight": 9,
+    "n_estimators": 333,
+    "reg_lambda": 7.3309486220382825,
+    "subsample": 0.8574621309679369
+   },
+   "_XGB_val_MCC": 0.8693
+  },
+  "multi": {
+   "LGBM": {
+    "colsample_bytree": 0.7327865685907325,
+    "learning_rate": 0.010125854560625784,
+    "min_child_samples": 55,
+    "n_estimators": 188,
+    "num_leaves": 28,
+    "reg_lambda": 0.12108586852755072,
+    "subsample": 0.7663235408169188,
+    "subsample_freq": 1
+   },
+   "_LGBM_val_MCC": 0.7994,
+   "XGB": {
+    "colsample_bytree": 0.9544323217846016,
+    "learning_rate": 0.010083920905159693,
+    "max_depth": 7,
+    "min_child_weight": 9,
+    "n_estimators": 333,
+    "reg_lambda": 7.3309486220382825,
+    "subsample": 0.8574621309679369
+   },
+   "_XGB_val_MCC": 0.8014
+  }
+ }
+}

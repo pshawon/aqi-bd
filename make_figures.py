@@ -102,7 +102,7 @@ def fig_classes():
 
 
 def fig_compare():
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0))  # separate y labels: model order differs per task
     for ax, task, title in zip(axes, ("binary", "multi"), ("(a) Binary", "(b) Multi-class (5)")):
         a = pd.read_csv(f"results/table_{task}_imbalanced.csv", index_col=0)["MacroF1"]
         b = pd.read_csv(f"results/table_{task}_smote.csv", index_col=0)["MacroF1"]
@@ -112,7 +112,7 @@ def fig_compare():
         ax.scatter(b[order], y, color=S2, s=22, zorder=3, label="SMOTE")
         ax.set_yticks(y); ax.set_yticklabels([o.replace(" (proposed)", "*") for o in order])
         ax.set_title(title, fontsize=8, color=INK); ax.set_xlabel("Macro-F1 (test 2025)"); ax.grid(axis="y", visible=False)
-    axes[1].legend(loc="lower right")
+    axes[1].legend(loc="upper left"); fig.subplots_adjust(wspace=0.45)
     fig.savefig(f"{OUT}/fig_model_comparison.png"); plt.close(fig)
 
 
