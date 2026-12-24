@@ -14,20 +14,31 @@ Tick a box after you check it yourself. Keys match `\bibitem{...}` in `paper/mai
 | tirink2025 | PLOS ONE 20(10):e0334252 (random split) | ✅ |
 | xu2025 | Atmosphere 16(7):776 | ✅ |
 | iqair2024 | IQAir 2024 report: BD 2nd (78 µg/m³), Dhaka 3rd capital | ✅ |
-| dhakaaqi2026 | Dhaka-AQI-Forecasting, Zenodo doi 10.5281/zenodo.25134096 | ⚠️ **authors/year not verified** (`% TODO`) |
+| dhakaaqi2026 | Dhaka-AQI-Forecasting, Zenodo doi 10.5281/zenodo.25134096 | ⚠️ Zenodo record checked 2026-12-24: creator is only the user name `putriikrima2`, year 2026; real name unknown |
 
 ## B. Standard method references — written from memory, verify before submission
-Well-known papers, but check year / volume / pages on Google Scholar or the DOI.
-- [ ] who2021 (WHO AQ guidelines 2021) · [ ] epa2024 (EPA AQI technical document) · [ ] openmeteo · [ ] inness2019 (ACP 19:3515–3556)
-- [ ] chawla2002 (JAIR 16:321–357) · [ ] he2009 (IEEE TKDE 21(9):1263–1284) · [ ] pedregosa2011 (JMLR 12:2825–2830)
-- [ ] breiman2001 (ML 45:5–32) · [ ] friedman2001 (Ann. Stat. 29(5):1189–1232) · [ ] chen2016 (KDD, 785–794)
-- [ ] ke2017 (NeurIPS 30) · [ ] prokhorenkova2018 (NeurIPS 31) · [ ] freund1997 (JCSS 55(1):119–139)
-- [ ] cover1967 (IEEE TIT 13(1):21–27) · [ ] cortes1995 (ML 20(3):273–297) · [ ] platt1999 · [ ] rumelhart1986 (Nature 323:533–536)
-- [ ] hyndman2021 (FPP 3rd ed.) · [ ] wolpert1992 (Neural Netw. 5(2):241–259) · [ ] dietterich2000 (MCS, LNCS 1857)
-- [ ] bergstra2012 (JMLR 13:281–305) · [ ] matthews1975 (BBA 405(2):442–451) · [ ] cohen1960 (EPM 20(1):37–46)
-- [ ] fawcett2006 (PRL 27(8):861–874) · [ ] lundberg2017 (NeurIPS 30) · [ ] mcnemar1947 (Psychometrika 12(2):153–157)
-- [ ] dietterich1998 (Neural Comput. 10(7):1895–1923)
+`[x]` = title, authors, year, volume and pages matched against Crossref on 2026-12-24. `[ ]` = still to check.
+- [ ] who2021 (WHO AQ guidelines 2021) · [ ] epa2024 (EPA AQI technical document) · [ ] openmeteo · [x] inness2019 (ACP 19:3515–3556)
+- [x] chawla2002 (JAIR 16:321–357) · [x] he2009 (IEEE TKDE 21(9):1263–1284) · [ ] pedregosa2011 (JMLR 12:2825–2830)
+- [x] breiman2001 (ML 45:5–32) · [x] friedman2001 (Ann. Stat. 29(5):1189–1232) · [x] chen2016 (KDD, 785–794)
+- [ ] ke2017 (NeurIPS 30) · [ ] prokhorenkova2018 (NeurIPS 31) · [x] freund1997 (JCSS 55(1):119–139)
+- [x] cover1967 (IEEE TIT 13(1):21–27) · [x] cortes1995 (ML 20(3):273–297) · [ ] platt1999 · [x] rumelhart1986 (Nature 323:533–536)
+- [ ] hyndman2021 (FPP 3rd ed.) · [x] wolpert1992 (Neural Netw. 5(2):241–259) · [x] dietterich2000 (MCS, LNCS 1857)
+- [ ] bergstra2012 (JMLR 13:281–305) · [x] matthews1975 (BBA 405(2):442–451) · [x] cohen1960 (EPM 20(1):37–46)
+- [x] fawcett2006 (PRL 27(8):861–874) · [ ] lundberg2017 (NeurIPS 30) · [x] mcnemar1947 (Psychometrika 12(2):153–157)
+- [x] dietterich1998 (Neural Comput. 10(7):1895–1923)
 
-## C. To add (literature review is short for a thesis)
-Aim for ~10 more Bangladesh / South-Asia AQI-ML studies. Search terms are in `PAPER_GUIDE.md`.
-Paywalled Springer/PubMed hits found earlier were **not** cited because they could not be checked.
+## C. Added to the thesis on 2026-12-24
+Metadata from Crossref / Europe PMC unless noted. **"Abstract" means only the abstract was read: read the paper before submitting.**
+| Key | What was read |
+|---|---|
+| hossain2025, nobin2026, kumar2023 | Relevant passages of the full text (numbers cited were seen there) |
+| saminathan2023 | Full page, partly as a summary; period and split are not cited |
+| islamar2023, rahman2023, sarwar2023, nayeem2025, moniruzzaman2026, farid2026, kapoor2023 | Abstract |
+| epafact2024 | Breakpoint table in the EPA PDF |
+| openmeteo | Documentation page (0.4 degree CAMS global forecast, from August 2022) |
+| cams49r1 | Search excerpt of the ECMWF forum post only; the page itself could not be opened |
+| remy2024 | Crossref record and search excerpt |
+| kaufman2012, roberts2017, chicco2020 | Crossref record only; cited for well-known general statements |
+
+Still useful: studies with DoE monitor data for the north-west, and an evaluation of CAMS PM2.5 over Bangladesh (none was found).

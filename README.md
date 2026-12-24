@@ -63,7 +63,7 @@ See `RESULTS.md`, which is generated from `results/`.
 
 ## Paper
 
-- **Thesis (long version, 46 pages, 7 chapters):** [`paper/thesis.pdf`](paper/thesis.pdf), built from `paper/thesis.tex`. Extra figures come from `python thesis_figures.py` and are saved in `figures/thesis/`.
+- **Thesis (long version, 87 pages, 7 chapters):** [`paper/thesis.pdf`](paper/thesis.pdf), built from `paper/thesis.tex`. Extra figures come from `python thesis_figures.py` and are saved in `figures/thesis/`.
 - **Draft:** [`paper/main.pdf`](paper/main.pdf), built from `paper/main.tex` (IEEE conference template, 6 pages). The tables are generated automatically from `results/`.
 - **Figures:** in `figures/`: pipeline (Fig. 1), Vote-XLCL block diagram, monthly seasonality, district map, class distribution and model comparison. Confusion matrices, ROC curves and SHAP plots are in `results/`.
 - **Writing guide and checklist:** `PAPER_GUIDE.md`.

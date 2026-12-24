@@ -1,6 +1,6 @@
 # Paper guide: section by section
 
-> **Status:** full drafts exist: conference paper `paper/main.pdf` (6 pages) and thesis `paper/thesis.pdf` (46 pages). Reference checklist: `docs/REFERENCES.md`. Before submitting, you still need to: (1) add real author names and affiliations; (2) read the 7 related-work papers yourself and expand Section II to 8–12 papers; (3) check the reference marked `TODO` (authors of the Dhaka-AQI-Forecasting code); (4) adjust the template to the target venue.
+> **Status:** full drafts exist: conference paper `paper/main.pdf` (6 pages) and thesis `paper/thesis.pdf` (87 pages). Reference checklist: `docs/REFERENCES.md`. Before submitting, you still need to: (1) add real author names and affiliations; (2) read the 7 related-work papers yourself and expand Section II to 8–12 papers; (3) check the reference marked `TODO` (authors of the Dhaka-AQI-Forecasting code); (4) adjust the template to the target venue.
 
 Working title: **"Leakage-Free Ensemble Learning for Next-Day Air Quality Category Prediction Across 64 Districts of Bangladesh"**
 

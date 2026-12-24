@@ -2,6 +2,13 @@
 
 Newest first. Each entry = one pushed commit on `main` (https://github.com/pshawon/aqi-bd).
 
+## 2026-12-24
+- **Thesis extended from 46 to 87 pages** (no training; all numbers from the raw data and `results/`): 16 new figures and
+  new tables from `thesis_figures.py`, 17 new references, per-class / persistence / rank / cost analysis, district profiles,
+  individual runs, feature glossary, code listings. New data findings: source-model break on 2024-11-12 (CAMS cycle 49R1),
+  only 55 distinct pollution series for 64 districts, PM2.5 well below ground measurements. Corrected: SHAP order in the
+  binary task, "balanced errors" with SMOTE, CAMS forecast (not reanalysis), unsupported brick-kiln claim.
+
 ## 2026-12-21
 - **Docs for resuming** — `RESUME.md` (start here), `CLAUDE.md` (session rules), `CHANGELOG.md`,
   `docs/REFERENCES.md` (citation checklist); PROJECT_LOG, README and PAPER_GUIDE brought up to date.

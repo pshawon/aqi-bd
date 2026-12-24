@@ -6,7 +6,7 @@ For history and the reasons behind decisions, see `PROJECT_LOG.md`.
 ## Project
 Next-day US-EPA AQI category prediction for 64 Bangladesh districts (binary AQI>150 + 5-class, imbalanced vs SMOTE,
 12 models + Stack-LDXR + proposed Vote-XLCL + Persistence). Experiments are FINISHED; current work is writing.
-Deliverables: `paper/main.tex` (6-page IEEE conference paper) and `paper/thesis.tex` (46-page thesis).
+Deliverables: `paper/main.tex` (6-page IEEE conference paper) and `paper/thesis.tex` (87-page thesis).
 
 ## Hard rules
 - **Do NOT run heavy training locally** (aqi_pipeline full runs, tune.py, multi-seed). The user's Mac is for editing,

@@ -3,7 +3,8 @@
 \usepackage{graphicx,amsmath,amssymb,booktabs,multirow,longtable,float,url}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{subcaption}
-\usepackage{setspace}
+\usepackage{setspace,listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,framerule=0.3pt,language=Python,showstringspaces=false,aboveskip=8pt,belowskip=8pt}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../figures/}{../figures/thesis/}{../results/}}
 \setstretch{1.2}
@@ -13,7 +14,7 @@
 % compact chapter headings (no big empty band at the top of each chapter)
 \makeatletter
 \def\@makechapterhead#1{\vspace*{0pt}{\parindent\z@\raggedright\normalfont
-  \LARGE\bfseries Chapter \thechapter\quad #1\par\nobreak\vskip 14pt}}
+  \LARGE\bfseries \@chapapp\ \thechapter\quad #1\par\nobreak\vskip 14pt}}
 \def\@makeschapterhead#1{\vspace*{0pt}{\parindent\z@\raggedright\normalfont
   \LARGE\bfseries #1\par\nobreak\vskip 14pt}}
 \makeatother
@@ -54,13 +55,15 @@ I hereby declare that this thesis, titled \emph{``Leakage-Free Ensemble Learning
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
+\begingroup\setstretch{1.08}
 Air pollution is one of the most serious environmental health problems in Bangladesh. In 2024 the country had the second-highest national mean concentration of fine particulate matter (\PM{2.5}) in the world. An early warning that the \emph{next} day will be unhealthy can help people reduce their exposure and help authorities act. Most machine learning (ML) studies of air quality in Bangladesh, however, cover only a few monitoring locations around Dhaka. Many of them predict the same-day Air Quality Index (AQI) from the same-day pollutant concentrations from which the AQI is calculated, and evaluate the models on randomly shuffled data. Both practices make the reported performance look better than it would be in real use.
 
 This thesis formulates a leakage-free task: predicting the next-day US-EPA AQI category for all 64 districts of Bangladesh, using only information available on the current day. The data contain 70{,}144 district-days (January 2023 to December 2025) of daily temperature, rainfall, wind speed, \PM{10}, \PM{2.5} and AQI. Twenty-seven features are engineered: lags, rolling means, seasonal terms and location. The models are trained on 2023--2024 and tested on the entire, unseen year 2025. Following the two-scale design of a recent ensemble study in medical diagnosis, the problem is studied as a binary task (Unhealthy, AQI\,$>$\,150) and as a five-class task. Twelve classifiers, two ensembles and a persistence baseline are evaluated with and without SMOTE balancing of the training data, over five random seeds. LightGBM and XGBoost are tuned on 2023--2024 only.
 
-The proposed soft-voting ensemble of XGBoost, LightGBM, CatBoost and Logistic Regression (Vote-XLCL) was selected on a 2024 validation year before any test result was seen. It reaches 0.939$\pm$0.000 accuracy (MCC 0.864, AUC 0.986) on the binary task and 0.844$\pm$0.001 accuracy (MCC 0.784, AUC 0.977) on the five-class task. It beats the naive ``tomorrow equals today'' baseline by 4.4 and 10.2 accuracy points. It is the only model that ranks in the top two in all 20 runs, and it has the highest AUC in every setting, although a tuned XGBoost matches it on the five-class task. A stacking design transferred from the medical study performs worse than most single models. SMOTE raises the recall of the rare Very Unhealthy class from 29.8\% to 81.3\%. SHAP analysis shows that today's \PM{2.5}, \PM{10} and rainfall drive the predictions, which agrees with known atmospheric behaviour. The analysis also reveals a strong north-west to south-east gradient in pollution across the country. All code, data and results are openly available.
+The proposed soft-voting ensemble of XGBoost, LightGBM, CatBoost and Logistic Regression (Vote-XLCL) was selected on a 2024 validation year before any test result was seen. It reaches 0.939$\pm$0.000 accuracy (MCC 0.864, AUC 0.986) on the binary task and 0.844$\pm$0.001 accuracy (MCC 0.784, AUC 0.977) on the five-class task. It beats the naive ``tomorrow equals today'' baseline by 4.4 and 10.2 accuracy points. It is the only model that ranks in the top two in all 20 runs, and it has the highest AUC in every setting, although a tuned XGBoost matches it on the five-class task. A stacking design transferred from the medical study performs worse than most single models. SMOTE raises the recall of the rare Very Unhealthy class from 29.8\% to 81.3\%. Without SMOTE, the ensemble detects fewer of these days than persistence does (61.8\%), so balancing is necessary for a severe-pollution warning. SHAP analysis shows that today's \PM{2.5} dominates the predictions, followed by today's AQI, \PM{10} and rainfall, which agrees with known atmospheric behaviour. The data analysis reveals a strong north-west to south-east gradient in pollution. It also reveals a break in the source data on 12 November 2024, when an upgrade of the underlying atmospheric model changed the \PM{2.5}/\PM{10} ratio; its consequences for the results are discussed. All code, data and results are openly available.
 
-\noindent\textbf{Keywords:} air quality index, ensemble learning, Bangladesh, SMOTE, explainable AI, temporal validation, forecasting.
+\noindent\textbf{Keywords:} air quality index, ensemble learning, Bangladesh, SMOTE, explainable AI, temporal validation, forecasting.\par
+\endgroup
 
 \tableofcontents
 \listoffigures
@@ -69,16 +72,21 @@ The proposed soft-voting ensemble of XGBoost, LightGBM, CatBoost and Logistic Re
 \chapter*{List of Abbreviations}
 \addcontentsline{toc}{chapter}{List of Abbreviations}
 \begin{tabular}{@{}ll@{}}
+ACF & Autocorrelation Function \\
 ADB & AdaBoost \\
 AQI & Air Quality Index \\
 AUC & Area Under the ROC Curve \\
 CAMS & Copernicus Atmosphere Monitoring Service \\
 CB & CatBoost \\
 CK & Cohen's kappa \\
+DoE & Department of Environment (Bangladesh) \\
 DT & Decision Tree \\
+ECMWF & European Centre for Medium-Range Weather Forecasts \\
+EPA & United States Environmental Protection Agency \\
 FPR & False Positive Rate \\
 GBC & Gradient Boosting Classifier \\
 GNB & Gaussian Na\"ive Bayes \\
+IFS & Integrated Forecasting System (the ECMWF model used by CAMS) \\
 KNN & $k$-Nearest Neighbours \\
 LGBM & LightGBM \\
 LR & Logistic Regression \\
@@ -94,6 +102,7 @@ SMOTE & Synthetic Minority Over-sampling Technique \\
 SVM & Support Vector Machine \\
 USG & Unhealthy for Sensitive Groups \\
 Vote-XLCL & Soft voting of XGB, LGBM, CatBoost and LR (proposed) \\
+WHO & World Health Organization \\
 XGB & XGBoost \\
 \end{tabular}
 
@@ -104,11 +113,22 @@ XGB & XGBoost \\
 \chapter{Introduction}
 
 \section{Background}
-Air pollution is the largest environmental risk to human health. Fine particulate matter (\PM{2.5}) is small enough to enter the lungs and the bloodstream. Long-term exposure is linked to respiratory and cardiovascular disease, lung cancer and premature death. The World Health Organization (WHO) 2021 guidelines recommend an annual mean \PM{2.5} below 5\,$\mu$g/m$^3$ and a 24-hour mean below 15\,$\mu$g/m$^3$~\cite{who2021}.
+Air pollution is a major environmental risk to human health. Fine particulate matter (\PM{2.5}) is small enough to enter the lungs and the bloodstream. Long-term exposure is linked to respiratory and cardiovascular disease, lung cancer and premature death. The World Health Organization (WHO) 2021 guidelines recommend an annual mean \PM{2.5} below 5\,$\mu$g/m$^3$ and a 24-hour mean below 15\,$\mu$g/m$^3$~\cite{who2021}.
 
 Bangladesh is one of the most polluted countries in the world. According to the 2024 World Air Quality Report, the country had the second-highest national annual mean \PM{2.5} (78\,$\mu$g/m$^3$, about 15 times the WHO guideline), and Dhaka was the third most polluted capital city~\cite{iqair2024}. In the dataset used in this thesis, the daily \PM{2.5} exceeds the WHO 24-hour guideline on 83.3\% of all district-days. The problem is seasonal. During the dry winter (December--February), low wind, little rain and emissions from brick kilns, traffic and biomass burning push the AQI above the ``Unhealthy'' threshold of 150 almost every day in many districts.
 
 The Air Quality Index (AQI) converts pollutant concentrations into a single number on a scale from 0 to 500. It is grouped into six health categories, from ``Good'' to ``Hazardous''~\cite{epa2024}. A reliable forecast of tomorrow's AQI category could support simple, practical actions. People with asthma could stay indoors, schools could cancel outdoor activities, and authorities could restrict polluting activities in advance.
+
+Evidence from Bangladesh itself links day-to-day pollution to serious outcomes. Nayeem and Islam~\cite{nayeem2025} studied 17{,}531 cardiovascular deaths recorded at four government hospitals in Dhaka between 2020 and 2024. A 10\,$\mu$g/m$^3$ increase in \PM{2.5} was associated with a 3.1\% increase in cardiovascular mortality at lag 0 (95\% confidence interval 1.1--5.2\%). At the United States Embassy in Dhaka, the daily mean \PM{2.5} exceeded the national daily standard of 65\,$\mu$g/m$^3$ on nearly half of the days in a year, and stayed above it for more than 80 consecutive days~\cite{sarwar2023}. In such conditions a warning has to say more than ``winter is polluted''. It has to say which days, and in which districts, the air will be worse than people can reasonably tolerate.
+
+\section{Why Predict the Next-Day Category?}
+Three design decisions shape this thesis, and each follows from how a warning would be used.
+
+\textbf{The next day.} A warning is useful only if it arrives before the exposure. A model that calculates today's AQI from today's particulate concentrations describes the present. One day is the shortest lead time that still lets a school move an outdoor event or a patient change travel plans, and it is a horizon at which today's measurements still carry strong information (Section~\ref{sec:acf}).
+
+\textbf{The category.} Public advice is attached to AQI categories, not to exact values. An error of ten AQI points changes nothing if both values lie in the same category, but it changes the advice completely if a category boundary lies between them. Predicting the category directly aligns the learning task with the decision. The cost is that days close to a boundary become intrinsically hard to classify, an effect measured in Section~\ref{sec:persist}.
+
+\textbf{Every district.} Ground monitors are concentrated in a few cities. Gridded atmospheric-model data cover the whole country, although at a coarse resolution and with model bias (Section~\ref{sec:quality}). Using them allows the question ``how far can one model serve all 64 districts?'' to be asked at all.
 
 \section{Problem Statement}
 Machine learning (ML) has been widely applied to air-quality prediction~\cite{shahriar2021,islam2024,tirink2025,xu2025}. Three methodological problems, however, recur in the literature, especially in studies of Bangladesh:
@@ -149,17 +169,24 @@ This work is motivated by a recent study by Paul \emph{et al.}~\cite{paul2025} o
 \item \textbf{Explainability and spatial insight}: SHAP feature importance and a district-level map revealing that the north-west of the country, not Dhaka, has the most unhealthy days.
 \end{itemize}
 
+\section{Significance of the Study}
+For \emph{practice}, the study shows what accuracy can be expected from a national warning system built only on free, openly available data, and which training strategy suits which kind of alert. For \emph{method}, it shows how much of the apparent skill of a classifier is already contained in the naive forecast ``tomorrow equals today'', a comparison that many air-quality studies omit. For \emph{users of open air-quality data}, it documents two properties of the source data that affect any model trained on them: neighbouring districts can share the same model grid cell, and a change of the atmospheric model in November 2024 altered the relation between \PM{2.5} and \PM{10}.
+
 \section{Scope and Limitations}
 The study uses model-derived daily data (Open-Meteo, based on CAMS) rather than ground-monitor measurements. It predicts one day ahead and treats each district independently. It does not model the transport of pollution between districts. These limitations are discussed in Chapter~\ref{ch:discussion}.
 
 \section{Organisation of the Thesis}
-Chapter~\ref{ch:lit} reviews the background and related work. Chapter~\ref{ch:data} describes the study area and the dataset, with an exploratory analysis. Chapter~\ref{ch:method} presents the methodology. Chapter~\ref{ch:results} reports the results. Chapter~\ref{ch:discussion} discusses them, and Chapter~\ref{ch:conclusion} concludes the thesis.
+Chapter~\ref{ch:lit} reviews the background and related work. Chapter~\ref{ch:data} describes the study area and the dataset, with an exploratory analysis. Chapter~\ref{ch:method} presents the methodology. Chapter~\ref{ch:results} reports the results. Chapter~\ref{ch:discussion} discusses them, and Chapter~\ref{ch:conclusion} concludes the thesis. The appendices contain the full five-seed results, the results of every individual run, a profile of each district, a glossary of the 27 features and the central parts of the code.
 
 %================ CHAPTER 2 ================
 \chapter{Background and Literature Review}\label{ch:lit}
 
 \section{Particulate Matter and Health}
 Particulate matter (PM) is a mixture of solid and liquid particles suspended in the air. \PM{10} (diameter $\le$10\,$\mu$m) reaches the upper airways, while \PM{2.5} ($\le$2.5\,$\mu$m) penetrates deep into the lungs and the bloodstream. The main sources in Bangladesh are brick kilns, vehicle exhaust, construction dust, industry, biomass and waste burning, and pollution carried across the border. Weather strongly controls the concentrations. Rain washes particles out of the air (\emph{wet deposition}), wind disperses them, and cool, calm winter nights trap pollution near the ground (\emph{temperature inversion}).
+
+These processes act on different time scales, which matters for prediction. Emissions from kilns and heating follow the season and change slowly. Rain and wind can clean the air within hours. A forecast for the next day therefore has to combine a slow component, which recent pollution levels describe well, with a fast component that depends on the weather.
+
+Measurements in Bangladesh agree with this picture. At the United States Embassy in Dhaka, winter \PM{2.5} averaged about 165--175\,$\mu$g/m$^3$ in 2016--2021, against about 30--35\,$\mu$g/m$^3$ in the monsoon~\cite{sarwar2023}. In Mymensingh, a Department of Environment (DoE) station recorded its highest monthly mean in January (237\,$\mu$g/m$^3$) and its lowest in July (107\,$\mu$g/m$^3$), and precipitation reduced \PM{2.5} more strongly than temperature did~\cite{hossain2025}. Islam \emph{et al.}~\cite{islamar2023} also found negative correlations of \PM{2.5} with precipitation, relative humidity and temperature in Dhaka between 2012 and 2020.
 
 \section{The Air Quality Index}
 The US EPA AQI maps the concentration $C$ of each pollutant to an index $I$ by linear interpolation between fixed breakpoints~\cite{epa2024}:
@@ -183,19 +210,94 @@ AQI range & EPA category & Health meaning & Class used here \\ \midrule
 \end{tabular}
 \end{table}
 
+\subsection{Breakpoints and a Worked Example}
+Table~\ref{tab:breakpoints} gives the \PM{2.5} breakpoints. The EPA revised them in 2024: the upper limit of ``Good'' fell from 12.0 to 9.0\,$\mu$g/m$^3$, and the lower limits of ``Very Unhealthy'' and ``Hazardous'' were reduced as well~\cite{epafact2024}.
+
+\begin{table}[htbp]
+\centering\caption{24-hour \PM{2.5} breakpoints ($\mu$g/m$^3$) of the US AQI before and after the 2024 revision~\cite{epafact2024}.}\label{tab:breakpoints}
+\small\begin{tabular}{llll}
+\toprule
+Category & AQI range & Previous breakpoints & 2024 breakpoints \\ \midrule
+Good & 0--50 & 0.0--12.0 & 0.0--9.0 \\
+Moderate & 51--100 & 12.1--35.4 & 9.1--35.4 \\
+Unhealthy for Sensitive Groups & 101--150 & 35.5--55.4 & 35.5--55.4 \\
+Unhealthy & 151--200 & 55.5--150.4 & 55.5--125.4 \\
+Very Unhealthy & 201--300 & 150.5--250.4 & 125.5--225.4 \\
+Hazardous & 301 and above & 250.5 and above & 225.5 and above \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As an example, take a 24-hour \PM{2.5} concentration of 140\,$\mu$g/m$^3$. With the previous breakpoints,
+\begin{equation}
+I=\frac{200-151}{150.4-55.5}\,(140-55.5)+151\approx 195,
+\end{equation}
+which is ``Unhealthy''. With the 2024 breakpoints the same air gives
+\begin{equation}
+I=\frac{300-201}{225.4-125.5}\,(140-125.5)+201\approx 215,
+\end{equation}
+which is ``Very Unhealthy''. The class of a polluted day can therefore depend on the version of the index. Section~\ref{sec:quality} shows that the AQI values in the dataset follow the previous breakpoints throughout, so the class definitions used in this thesis are consistent over the three years. Under the 2024 breakpoints, more days would fall into the highest class.
+
+The mapping also has a flat section. Between 55.5 and 150.4\,$\mu$g/m$^3$, the concentration nearly triples while the index rises by only 49 points. Winter days with very different concentrations therefore share one category, which stabilises the ``Unhealthy'' class and makes the step to ``Very Unhealthy'' rare.
+
+\section{Data from Atmospheric Models}
+The Copernicus Atmosphere Monitoring Service (CAMS) combines a numerical model of atmospheric transport and chemistry with satellite observations~\cite{inness2019}. Its global forecasts use the Integrated Forecasting System (IFS) of the European Centre for Medium-Range Weather Forecasts (ECMWF). Open-Meteo redistributes them through a public interface. For locations outside Europe it relies on the CAMS global forecast, which has a grid spacing of 0.4$^\circ$ (about 45\,km) and a three-hourly time step, with data available from August 2022~\cite{openmeteo}.
+
+Compared with ground monitors, such data have complete coverage and no missing values. They have three weaknesses. First, a grid cell of about 45\,km averages over a whole city and its surroundings, so street-level peaks disappear. Second, the values contain the biases of the emission inventory and of the model. Third, the forecasting system is upgraded from time to time, and an upgrade can change the statistical properties of the output overnight. ECMWF replaced IFS cycle 48R1 by cycle 49R1 in the CAMS global system on 12 November 2024~\cite{cams49r1}. The new cycle changed the representation of aerosols, including the treatment of nitrate and ammonium~\cite{remy2024}. The effect on the data used here is examined in Section~\ref{sec:break}.
+
 \section{Machine Learning for Air-Quality Prediction}
 Air-quality prediction is either a \emph{regression} problem (predicting the concentration or the AQI value) or a \emph{classification} problem (predicting the category). Classification fits public warnings well, because people act on categories rather than on exact numbers. Tree-based ensembles such as Random Forest~\cite{breiman2001}, gradient boosting~\cite{friedman2001}, XGBoost~\cite{chen2016}, LightGBM~\cite{ke2017} and CatBoost~\cite{prokhorenkova2018} dominate tabular prediction tasks. They capture non-linear interactions (for example, between wind and season) and need little preprocessing.
+
+The choice of \emph{inputs} separates three kinds of study that are often reported side by side. In the first, the target and the pollutant inputs refer to the same time. The model then learns the AQI formula, or the correlation between co-emitted pollutants, and the result says nothing about forecasting. In the second, the pollutant at time $t$ is estimated from the weather at time $t$. This is useful for filling gaps between monitors, but it needs a weather forecast before it can be used ahead of time. In the third, every input is available at the time of issue and the target lies in the future. Only the third is a forecast, and it is the setting of this thesis.
+
+\section{Data Leakage and Temporal Validation}
+\emph{Data leakage} is the use of information in training that would not be available when the model is applied~\cite{kaufman2012}. Kapoor and Narayanan~\cite{kapoor2023} surveyed the literature in fields that have adopted ML and found leakage in 17 of them, affecting 294 papers and in some cases leading to wildly overoptimistic conclusions. When they corrected the errors in a case study on civil-war prediction, complex ML models no longer performed substantively better than logistic regression.
+
+Four routes of leakage are relevant to daily AQI prediction:
+\begin{enumerate}
+\item \textbf{Target leakage:} the inputs contain the quantities from which the target is calculated, such as same-day \PM{2.5} for same-day AQI.
+\item \textbf{Temporal leakage:} the training set contains days that lie after, or directly next to, the test days. Roberts \emph{et al.}~\cite{roberts2017} discuss why data with temporal or spatial structure need blocked rather than random validation.
+\item \textbf{Preprocessing leakage:} scaling parameters, feature selection or synthetic samples are computed from the complete dataset before the split.
+\item \textbf{Selection leakage:} the model or its hyperparameters are chosen by comparing scores on the test set.
+\end{enumerate}
+Table~\ref{tab:leakcontrols} in Chapter~\ref{ch:method} lists the control used against each of them.
+
+A related question is what the scores should be compared with. When consecutive days are similar, a forecast that repeats today's value already scores highly. Reporting only the accuracy of the model hides this. The comparison with persistence, standard in forecasting~\cite{hyndman2021}, shows the part of the accuracy that the model has actually added.
 
 \section{Ensemble Learning}
 Ensembles combine several models so that their errors partly cancel~\cite{dietterich2000}. \emph{Bagging} (for example, RF) reduces variance by averaging models trained on bootstrap samples. \emph{Boosting} (AdaBoost~\cite{freund1997}, gradient boosting) reduces bias by adding models sequentially, each correcting the previous ones. \emph{Stacking}~\cite{wolpert1992} trains a meta-learner on the out-of-fold predictions of base learners. \emph{Soft voting} simply averages the predicted class probabilities. Soft voting has no extra parameters to fit, so it is less prone to overfitting the combination step than stacking.
 
+The benefit of averaging can be made precise. Suppose that $K$ models have prediction errors with equal variance $\sigma^2$ and pairwise correlation $\rho$. The variance of the error of their average is
+\begin{equation}
+\operatorname{Var}\Bigl(\frac1K\sum_{k=1}^{K}e_k\Bigr)=\rho\,\sigma^2+\frac{1-\rho}{K}\,\sigma^2 .
+\label{eq:ensvar}
+\end{equation}
+The second term shrinks as models are added, but the first does not. Averaging helps only as far as the members make \emph{different} errors. Three boosted-tree models trained on the same features are highly correlated, so the expected gain is limited. This is the reason for adding a linear model, which makes errors of another kind, and it also explains why an ensemble may bring little over its best member when that member has been tuned well.
+
 \section{Class Imbalance and SMOTE}
 When one class is much rarer than the others, a classifier tends to ignore it~\cite{he2009}. SMOTE~\cite{chawla2002} creates synthetic minority samples by interpolating between a minority sample and one of its $k$ nearest minority neighbours. SMOTE must be applied \emph{only} to the training data. Applying it before the train/test split places synthetic copies of test-like samples in the training set and inflates the scores.
+
+Balancing changes the implicit costs of the errors rather than adding information. A classifier trained on balanced classes behaves as if every class were equally frequent. It assigns the rare class more readily, which raises its recall and lowers its precision. Overall accuracy, which weights each day equally, usually falls. Whether the exchange is worthwhile depends on the use of the forecast, so this thesis reports both settings for every model. Interpolation carries its own risk: between two real samples of a rare class there may be a region that belongs to another class, and with few real samples the synthetic ones are all drawn from a small part of the feature space.
+
+\section{Explainable Machine Learning}
+Ensembles of hundreds of trees cannot be inspected directly. SHAP~\cite{lundberg2017} explains an individual prediction as a sum of feature contributions,
+\begin{equation}
+f(\mathbf x)=\phi_0+\sum_{j=1}^{M}\phi_j(\mathbf x),
+\end{equation}
+where $\phi_0$ is the average model output and $\phi_j$ is the Shapley value of feature $j$: its marginal contribution averaged over all orders in which the features could be added. The mean of $|\phi_j|$ over many samples measures the global importance of a feature. Two cautions apply when reading such rankings. SHAP describes the model, not the atmosphere, so an important feature is not necessarily a cause. When features are strongly correlated, as \PM{2.5}, \PM{10} and the AQI are here, a model can use any of them, and the importance is divided between them in a way that depends on the training run.
 
 \section{Review of Related Studies}
 \textbf{Studies of Bangladesh.} Shahriar \emph{et al.}~\cite{shahriar2021} forecast daily \PM{2.5} in Dhaka, Narayanganj and Gazipur (2013--2019) with hybrid ARIMA-ANN, ARIMA-SVM, principal component regression, Decision Tree and CatBoost. CatBoost gave the lowest test RMSE (12.4--13.1\,$\mu$g/m$^3$). Islam \emph{et al.}~\cite{islam2024} published a real-time IoT-based AQI dataset for Dhaka and Gazipur (2017--2022, 155{,}406 records). They reported 97.2\% accuracy with a Random Forest classifier, but the same-day \PM{2.5} and \PM{10} readings from which the AQI is computed are among the inputs. Mondal \emph{et al.}~\cite{mondal2024} estimated the local AQI in Dhaka from smartphone images with an efficient deep CNN, an approach that complements sensor-based forecasting. Recent public code also forecasts next-day AQI for Dhaka alone from the same source data used here~\cite{dhakaaqi2026}.
 
+Several further studies approach the problem from other directions. Islam \emph{et al.}~\cite{islamar2023} estimated ground-level \PM{2.5} in Dhaka for 2012--2020 from meteorological variables and other pollutants, and found that a best-subset regression model performed well across sites. Rahman and Kabir~\cite{rahman2023} analysed the greater Dhaka region and forecast the \emph{weekly} AQI with a seasonal ARIMA model, with an RMSE of 29.42 and a mean absolute percentage error of 13.11. Most relevant to the national scale, Nobin~\cite{nobin2026} trained graph neural networks on four years of daily data from 12 Bangladeshi cities. For forecasts up to three days ahead the model reached a mean absolute error of 8.853\,$\mu$g/m$^3$ and $R^2=0.666$, and it significantly outperformed baselines without a graph. The study also reports a persistence baseline (mean absolute error 10.265\,$\mu$g/m$^3$), so the gain over ``today's value'' was about 14\%. This suggests that information from neighbouring locations, which this thesis does not use, has predictive value.
+
+Moniruzzaman~\cite{moniruzzaman2026} combined satellite-derived \PM{2.5} at 1\,km resolution with health-survey data for 344 upazilas. The concentrations ranged from 34.8 to 92.7\,$\mu$g/m$^3$, and the highest levels occurred in north-western Bangladesh. That finding is independent of the CAMS data and is compared with the spatial pattern of this thesis in Chapter~\ref{ch:data}.
+
 \textbf{International studies.} T{\i}r{\i}nk~\cite{tirink2025} compared XGBoost, LightGBM and SVM for daily AQI in I\u{g}d{\i}r, T\"urkiye (2016--2024) and reported $R^2=0.999$ for XGBoost. That study used a random 80/20 split with same-day pollutant inputs. Xu \emph{et al.}~\cite{xu2025} stacked five gradient-boosted learners with a ridge meta-learner for Shenyang, China, tested on a later period (2024--2025) and explained the model with SHAP~\cite{lundberg2017}, reaching $R^2=0.94$.
+
+Kumar and Pande~\cite{kumar2023} analysed six years of data from 23 Indian cities, applied SMOTE and compared five ML models (KNN, GNB, SVM, RF and XGBoost). The AQI was predicted from the pollutants present in the air at the same time, with a 75/25 split, so the results describe the reconstruction of the index rather than a forecast. Saminathan and Malathy~\cite{saminathan2023} classified \PM{2.5} levels from meteorological data with logistic regression, SVM, Random Forest, XGBoost and MLP models, and used SMOTE to balance classes whose shares ranged from 4.44\% to 33.81\%. As in this thesis, the most polluted category was the rarest.
+
+The study closest in method is that of Farid and Mustafa~\cite{farid2026}, who also worked with CAMS-derived data and an explicitly leakage-free, chronological protocol. For ten Pakistani cities they compared one-hour-ahead forecasts of \PM{2.5} and \PM{10} against persistence. A simple ridge autoregression reduced the RMSE of persistence by 24.7\% for \PM{2.5} and 22.9\% for \PM{10}, and adding meteorological inputs increased the average error. Their study shows that under strict evaluation a simple model can be hard to beat. It differs from this thesis in horizon (one hour against one day), length of record (about three months against three years) and target (concentration against category).
 
 \textbf{The reference study.} Paul \emph{et al.}~\cite{paul2025} proposed the stacking ensemble LDXR (LR, DT, XGB and RF as base learners, with RF as the meta-learner) for lung-cancer diagnosis on binary and multi-class datasets. With SMOTE, they reported 98\% accuracy on both datasets. Their design, evaluating at two label scales with and without balancing, is adopted here, while the evaluation protocol is made stricter.
 
@@ -214,13 +316,18 @@ Mondal~\cite{mondal2024} & Dhaka & DCNN & -- & -- & -- & -- \\
 T{\i}r{\i}nk~\cite{tirink2025} & I\u{g}d{\i}r, TR & XGB & -- & -- & -- & -- \\
 Xu~\cite{xu2025} & Shenyang, CN & Stacking & -- & \checkmark & -- & -- \\
 Dhaka code~\cite{dhakaaqi2026} & Dhaka & -- & \checkmark & \checkmark & -- & -- \\
+Rahman~\cite{rahman2023} & Greater Dhaka & SARIMA & weekly & -- & -- & -- \\
+Nobin~\cite{nobin2026} & 12 cities, BD & GNN & \checkmark & \checkmark & -- & -- \\
+Farid~\cite{farid2026} & 10 cities, PK & Ridge & hourly & \checkmark & -- & -- \\
 \textbf{This thesis} & \textbf{64 districts, BD} & \textbf{Vote-XLCL} & \checkmark & \checkmark & \checkmark & \checkmark \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \section{Research Gap}
-No study found combines (i) nationwide coverage of Bangladesh, (ii) a next-day target that excludes same-day leakage, (iii) chronological testing on an unseen year, (iv) a two-scale, balanced-versus-imbalanced classification study, and (v) significance testing over multiple seeds. This thesis addresses all five.
+Three observations follow from the review. First, the studies of Bangladesh that use classification are restricted to Dhaka and Gazipur, and the widest geographic coverage found is 12 cities, for a regression target. Second, evaluation practice is uneven. Chronological testing appears mainly in the most recent studies, and a persistence baseline is reported only by a few of them. Third, rare severe days are seldom examined on their own, although they are the ones for which a warning matters most.
+
+Among the studies reviewed, none combines (i) nationwide coverage of Bangladesh, (ii) a next-day target that excludes same-day leakage, (iii) chronological testing on an unseen year, (iv) a two-scale, balanced-versus-imbalanced classification study, and (v) significance testing over multiple seeds. This thesis addresses all five.
 
 %================ CHAPTER 3 ================
 \chapter{Study Area and Dataset}\label{ch:data}
@@ -229,7 +336,7 @@ No study found combines (i) nationwide coverage of Bangladesh, (ii) a next-day t
 Bangladesh lies between about 20.5$^\circ$N and 26.5$^\circ$N latitude and 88$^\circ$E and 92.7$^\circ$E longitude. It is divided into 64 administrative districts. The climate is tropical monsoon, with a hot, humid summer, a rainy monsoon (June--September) and a cool, dry winter (November--February). The north-west (Rajshahi division) is drier and more continental. The south-east (the Chittagong Hill Tracts) is hilly, forested and wetter.
 
 \section{Data Source}
-This thesis uses the \emph{Bangladesh 64 Districts Daily Climate and Air Quality (AQI) Dataset (2023--2025)} by Karim~\cite{karim2026}, published on Mendeley Data under the CC BY 4.0 licence. The data were collected from the Open-Meteo weather and air-quality APIs~\cite{openmeteo}, whose air-quality fields are based on CAMS atmospheric-composition model data~\cite{inness2019}. The daily \PM{} and AQI values are daily means of hourly values. The dataset contains one CSV file per district, with the variables listed in Table~\ref{tab:vars}.
+This thesis uses the \emph{Bangladesh 64 Districts Daily Climate and Air Quality (AQI) Dataset (2023--2025)} by Karim~\cite{karim2026}, published on Mendeley Data under the CC BY 4.0 licence. The data were collected from the Open-Meteo weather and air-quality APIs~\cite{openmeteo}, whose air-quality fields for this region come from the CAMS global atmospheric-composition forecasts~\cite{openmeteo,inness2019}. The daily \PM{} and AQI values are daily means of hourly values. The dataset contains one CSV file per district, with the variables listed in Table~\ref{tab:vars}.
 
 \begin{table}[htbp]
 \centering\caption{Variables in the dataset.}\label{tab:vars}
@@ -248,11 +355,59 @@ AQI\_Level & index & Daily mean US AQI \\
 \end{table}
 
 \section{Data Quality}
-The 64 files were merged into one table of 70{,}144 rows (64 districts $\times$ 1{,}096 days). There were no missing values and no duplicate rows. Every district has the complete daily record, so no imputation was needed.
+The 64 files were merged into one table of 70{,}144 rows (64 districts $\times$ 1{,}096 days). There were no missing values and no duplicate rows. Every district has the complete daily record, so no imputation was needed. Completeness does not guarantee quality, however. Because the pollution values come from a model, three further properties were checked: the version of the AQI, the spatial resolution and the agreement with published measurements. A fourth, a change of the source model over time, is treated in Section~\ref{sec:break}.\label{sec:quality}
+
+\subsection{Consistency of the AQI Values}
+Figure~\ref{fig:pmaqi} plots the daily mean AQI against the daily mean \PM{2.5}, together with the EPA curve for the previous (pre-2024) breakpoints. The data follow the curve closely. The scatter around it is expected, because the dataset contains daily means of an hourly index, because the index is a non-linear function of the concentration, and because another pollutant can determine the AQI on some days. The two versions of the index differ most clearly at low concentrations: a \PM{2.5} value of 9--10\,$\mu$g/m$^3$ corresponds to an index of about 38--42 under the previous breakpoints and to slightly more than 50 under the 2024 breakpoints. In the data, the median AQI for this concentration range is 41.3 in 2023, 41.5 in 2024 and 40.9 in 2025. The previous breakpoints were therefore used in all three years, and the class definitions did not change during the study period.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.68\textwidth]{pm25_vs_aqi.png}
+\caption{Daily mean AQI against daily mean \PM{2.5} for all district-days, with the EPA curve for the pre-2024 breakpoints.}\label{fig:pmaqi}
+\end{figure}
+
+\subsection{Spatial Resolution and Shared Grid Cells}
+The global CAMS grid has a spacing of about 45\,km, which is larger than some districts. Neighbouring districts can therefore fall into the same grid cell. A comparison of the complete time series shows that the 64 districts contain only 55 distinct pollution series. Seventeen districts, listed in Table~\ref{tab:shared}, share their \PM{2.5}, \PM{10} and AQI values with at least one neighbour on every day. The temperature, rainfall and wind series are different for all 64 districts.
+
+\begin{table}[htbp]
+\centering\caption{Groups of districts with identical daily \PM{2.5}, \PM{10} and AQI series.}\label{tab:shared}
+\begin{tabular}{cl@{\hspace{1.2cm}}cl}
+\toprule
+Group & Districts & Group & Districts \\ \midrule
+1 & Dhaka, Gazipur & 5 & Habiganj, Maulvibazar \\
+2 & Munshiganj, Narayanganj & 6 & Jhalokati, Pirojpur \\
+3 & Faridpur, Magura, Rajbari & 7 & Bagerhat, Khulna \\
+4 & Gopalganj, Madaripur & 8 & Kushtia, Pabna \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This has two consequences. The statement that a forecast is available ``for all 64 districts'' is correct, but the effective resolution of the pollution data is that of the model grid, so differences between two districts of one group cannot be seen. The number of independent samples is also smaller than the number of rows. Even between different cells the AQI series are strongly related: the correlation between two districts averages 0.84 over all pairs. The effect on the significance tests is discussed in Section~\ref{sec:threats}.
+
+\subsection{Agreement with Published Measurements}
+Table~\ref{tab:external} compares the dataset with ground measurements reported in the literature. The seasonal pattern agrees, with a winter maximum and a monsoon minimum in every source. The levels do not. In winter, the dataset gives about half of the concentration measured at the United States Embassy in Dhaka, and in Mymensingh about a quarter of the values reported from the DoE station. The national mean for 2024 is 42.7\,$\mu$g/m$^3$ in the dataset against 78\,$\mu$g/m$^3$ in the World Air Quality Report~\cite{iqair2024}.
+
+\begin{table}[htbp]
+\centering\small\caption{Mean \PM{2.5} ($\mu$g/m$^3$) in the dataset and in published ground measurements. The embassy comparison covers different years; the Mymensingh comparison uses the same period and season definitions as the source.}\label{tab:external}
+\begin{tabular}{p{2.1cm}p{5.3cm}rrl}
+\toprule
+Location & Period and season & Measured & Dataset & Source \\ \midrule
+Dhaka & Winter (2016--2021 / 2023--2025) & 165--175 & 78 & Embassy~\cite{sarwar2023} \\
+Dhaka & Monsoon (2016--2021 / 2023--2025) & 30--35 & 24 & Embassy~\cite{sarwar2023} \\
+Mymensingh & Nov--Feb, Feb 2023--Apr 2024 & 203 & 54 & DoE~\cite{hossain2025} \\
+Mymensingh & Mar--May, Feb 2023--Apr 2024 & 184 & 52 & DoE~\cite{hossain2025} \\
+Mymensingh & Jun--Oct, Feb 2023--Apr 2024 & 130 & 32 & DoE~\cite{hossain2025} \\
+Bangladesh & Annual mean 2024 & 78 & 43 & IQAir~\cite{iqair2024} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Part of the gap is expected, because a monitor at a busy city site and the mean of a 45\,km cell are different quantities, and the national figures are averaged in different ways. The size of the gap nevertheless shows that the dataset is likely to \emph{underestimate} the pollution that people in cities breathe. The shares of unhealthy days given in this thesis should be read as properties of the CAMS-based data and probably as conservative estimates of the true exposure. The forecasting task itself, predicting the next day's category in this data source from the current day, is not affected by a constant bias.
 
 \section{Exploratory Data Analysis}
 \subsection{Descriptive Statistics}
 Table~\ref{tab:desc} summarises the variables. The mean AQI is 109.7, already in the ``Unhealthy for Sensitive Groups'' range. On 29.1\% of all district-days the AQI exceeds 150. Rainfall is highly skewed: the median is 0.3\,mm but the maximum is 713\,mm.
+
+Figure~\ref{fig:hist} shows the distribution of the AQI. It has two peaks. A broad one lies in the ``Moderate'' range and belongs to the monsoon and the transition seasons. A narrow one lies just above 150 and belongs to the dry season. The narrow peak is partly a product of the index itself: as explained in Chapter~\ref{ch:lit}, the wide concentration range from 55.5 to 150.4\,$\mu$g/m$^3$ is compressed into 49 index points. For the prediction task this means that a large number of days lie immediately on either side of the most important threshold, AQI\,150.
 
 \begin{table}[htbp]
 \centering\caption{Descriptive statistics of the daily variables (70{,}144 district-days).}\label{tab:desc}
@@ -264,16 +419,44 @@ Variable & Mean & Std & Min & Median & Max \\ \midrule
 \end{tabular}
 \end{table}
 
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.75\textwidth]{aqi_histogram.png}
+\caption{Distribution of the daily mean AQI (70{,}144 district-days, bins of 5). The dashed lines mark the category boundaries.}\label{fig:hist}
+\end{figure}
+
 \subsection{Seasonal Pattern}
-Air quality in Bangladesh is strongly seasonal (Figure~\ref{fig:monthly}). The national mean AQI is about 160 in January and 151 in February, so the average district is ``Unhealthy''. It falls to about 55 in July, when the monsoon rain cleans the air. The pattern is nearly identical in all three years. January--March 2025 was the worst early-winter period, while November--December 2023 was clearly cleaner than the same months in 2024 and 2025.
+Air quality in Bangladesh is strongly seasonal (Figure~\ref{fig:monthly}). The national mean AQI is about 160 in January and 151 in February, so the average district is ``Unhealthy''. It falls to about 55 in July, when the monsoon rain cleans the air. The shape of the annual cycle is the same in all three years, but the levels differ. January--March 2025 was the worst early-winter period, while November--December 2023 was clearly cleaner than the same months in 2024 and 2025.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.7\textwidth]{fig_monthly_aqi.png}
 \caption{Monthly mean US AQI across the 64 districts, by year. The dashed lines mark the EPA category boundaries.}\label{fig:monthly}
 \end{figure}
 
+Table~\ref{tab:season} summarises the seasons and Figure~\ref{fig:seasonclass} shows their class mix. In winter, 66.6\% of all district-days exceed an AQI of 150, against 3.2\% in the monsoon. The mean \PM{2.5} is more than three times as high in winter as in the monsoon (71.5 against 21.9\,$\mu$g/m$^3$). Both transition seasons have a similar mean AQI of about 118, but they are composed differently. The pre-monsoon has many USG days (44\%), while the post-monsoon is spread almost evenly over Moderate, USG and Unhealthy, because it contains the rapid change from clean to polluted air. This makes October and November the hardest months for a forecast based on persistence (Section~\ref{sec:persist}).
+
+\begin{table}[htbp]
+\centering\small\caption{Seasonal, monthly and annual means over all districts, and share of district-days with AQI\,$>$\,150.}\label{tab:season}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & AQI & \PM{2.5} & \PM{10} & Temp. & Rain & Wind & AQI\,$>$\,150 \\
+ & & ($\mu$g/m$^3$) & ($\mu$g/m$^3$) & ($^\circ$C) & (mm/day) & (km/h) & (\%) \\ \midrule
+\tabin{season_stats}
+\midrule
+\tabin{month_stats}
+\midrule
+\tabin{year_stats}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.85\textwidth]{season_classes.png}
+\caption{AQI category mix by season (2023--2025). Shares below 6\% are not labelled.}\label{fig:seasonclass}
+\end{figure}
+
 \subsection{Spatial Pattern}
-Pollution is far from uniform across the country (Figures~\ref{fig:map} and~\ref{fig:heat}). The north-western districts (Rajshahi 45.2\%, Naogaon 43.7\%, Meherpur 43.6\%, Nawabganj 43.2\%) exceed AQI\,150 on more than 40\% of days. The Chittagong Hill Tracts (Rangamati and Bandarban, 5.4\%) and Sunamganj (5.1\%) rarely do. This north-west to south-east gradient matches the drier continental climate and the dense concentration of brick kilns in the north-west, and possibly the pollution carried across the border from the Indo-Gangetic Plain. The district-by-month heatmap shows that every district follows the same winter peak, but at very different levels.
+Pollution is far from uniform across the country (Figures~\ref{fig:map} and~\ref{fig:heat}). The north-western districts (Rajshahi 45.2\%, Naogaon 43.7\%, Meherpur 43.6\%, Nawabganj 43.2\%) exceed AQI\,150 on more than 40\% of days. The Chittagong Hill Tracts (Rangamati and Bandarban, 5.4\%) and Sunamganj (5.1\%) rarely do. This north-west to south-east gradient matches the drier, more continental climate of the north-west and its position next to the Indo-Gangetic Plain, from which pollution may be carried across the border. An independent study based on satellite-derived \PM{2.5} at 1\,km resolution also found the highest levels in north-western Bangladesh~\cite{moniruzzaman2026}. The district-by-month heatmap shows that every district follows the same winter peak, but at very different levels.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.55\textwidth]{fig_district_map.png}
@@ -283,6 +466,15 @@ Pollution is far from uniform across the country (Figures~\ref{fig:map} and~\ref
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.78\textwidth]{district_month_heatmap.png}
 \caption{Mean AQI by district and month (2023--2025). Districts are sorted from the most polluted (top) to the least polluted (bottom).}\label{fig:heat}
+\end{figure}
+
+Dhaka, the usual focus of air-quality research in the country, is not among the worst districts in these data. It ranks 17th by the share of unhealthy days (35.0\%) and 20th by mean AQI (117.8). Two explanations are possible, and the data cannot separate them. The regional background may really be higher in the north-west, or the coarse grid may smooth away the local emissions of the capital, as the comparison with the embassy measurements suggests. The ranking of Dhaka should therefore be interpreted with care. Across districts, the share of unhealthy days is strongly related to longitude ($r=-0.76$) and to total rainfall ($r=-0.61$), and weakly to latitude ($r=0.38$). Appendix~\ref{app:districts} lists the values for every district.
+
+Figure~\ref{fig:series} compares three districts over time. Rajshahi and Dhaka show the same rhythm, with long winter periods above AQI\,150 that are interrupted by short clean spells. Rangamati usually stays below the threshold, but it recorded two isolated extreme events in March and April 2023. The second reached Khagrachari on 12 April 2023 with an AQI of 394.5, the highest value in the dataset, together with a \PM{10} of 450\,$\mu$g/m$^3$. These two events supply the only two Hazardous days in the data, and they occurred in one of the cleanest parts of the country.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.92\textwidth]{time_series.png}
+\caption{Daily AQI in Rajshahi (highest share of unhealthy days), Dhaka and Rangamati (among the lowest), 2023--2025. The dashed line marks AQI\,150.}\label{fig:series}
 \end{figure}
 
 \subsection{Relationships Between Variables}
@@ -300,13 +492,75 @@ Figure~\ref{fig:box} shows how \emph{today's} conditions differ according to \em
 \caption{Today's \PM{2.5}, wind, rainfall and temperature grouped by the next day's AQI category (outliers hidden).}\label{fig:box}
 \end{figure}
 
+\subsection{Response to Rain and Wind}
+Correlations over the whole year mix the direct effect of the weather with the season, since rainy days also occur in the clean months. Figure~\ref{fig:weather} therefore uses only the polluted half of the year (November--March). Rain has a clear effect once it exceeds about 5\,mm. After 5--10\,mm the AQI falls by 4.7 points on average by the next day, after 10--20\,mm by 10.6 points, and after more than 20\,mm by 12.0 points. Up to 5\,mm there is practically no change. Such rain is rare in this period: on 85\% of the dry-season district-days there was at most 0.1\,mm. Rain can therefore end an episode, but it seldom does.
+
+Wind acts more gradually. The mean next-day AQI falls from 147.3 after days with a maximum wind of 8--11\,km/h to 116.1 after days with more than 20\,km/h. The calmest group (up to 8\,km/h) does not have the highest AQI, so the relation is not strictly monotonic. Threshold effects such as that of rain, and interactions between rain, wind and season, are the kind of pattern that tree-based models capture without manual feature design.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.95\textwidth]{weather_response.png}
+\caption{Dry season (November--March): (a) mean change of the AQI from today to tomorrow by today's rainfall; (b) mean AQI of the next day by today's maximum wind speed.}\label{fig:weather}
+\end{figure}
+
+\subsection{Temporal Dependence}\label{sec:acf}
+Figure~\ref{fig:acf} shows the autocorrelation of the AQI, averaged over the districts. Consecutive days have a correlation of 0.92, and it remains at 0.50 after 30 days. Most of this long memory is the annual cycle. When the mean of each district and month is removed, the correlation is still 0.77 after one day but falls to 0.48 after two days, 0.28 after three and close to zero after five. The information in a single day's anomaly is therefore used up within less than a week.
+
+This result supports three choices made in Chapter~\ref{ch:method}. The next day is a predictable horizon. Lags of one and two days and means over three and seven days cover the period over which the past is informative. Finally, a random split would be misleading, because almost every test day would have a neighbour in the training set with which it correlates at 0.92.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.72\textwidth]{autocorrelation.png}
+\caption{Autocorrelation of the daily AQI (mean over 64 districts), before and after removing the mean of each district and month.}\label{fig:acf}
+\end{figure}
+
+\subsection{Transitions Between Categories}
+Figure~\ref{fig:trans} shows how often one category follows another. The diagonal is strong: a Moderate day is followed by a Moderate day in 76.7\% of cases, and an Unhealthy day by an Unhealthy one in 80.9\%. Two classes are less stable. USG days stay in the same class in only 64.9\% of cases, since they lie between two neighbours and can move in both directions. Very Unhealthy+ days persist in only 52.5\% of cases. Jumps over more than one category are very rare (178 of 69{,}696 transitions, 0.3\%). On average the AQI changes by 12.3 points from one day to the next (median 8.6), and in 90\% of cases by less than 29 points. The difficulty of the task therefore lies almost entirely in deciding whether the next day crosses one particular boundary.
+
+The table of transitions also shows how hard it is to anticipate the \emph{start} of a very unhealthy period. Of the 435 Very Unhealthy+ targets in this matrix that follow an Unhealthy or Very Unhealthy+ day, 206 follow a day that was only Unhealthy. Seen from the other side, just 1.0\% of Unhealthy days are followed by a Very Unhealthy+ day.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.6\textwidth]{transition_matrix.png}
+\caption{Transition between the AQI category of day $t$ (rows) and day $t+1$ (columns), in per cent of each row, with counts in brackets (2023--2025).}\label{fig:trans}
+\end{figure}
+
+\subsection{Pollution Episodes}
+An \emph{episode} is defined here as a run of consecutive days with an AQI above 150 in one district. There were 3{,}661 episodes in the three years. Their median length is 3 days and their mean length 5.6 days, but the distribution has a long tail (Figure~\ref{fig:episodes}). Single-day episodes make up 26\% of all episodes but only 5\% of the unhealthy days. Episodes of at least one week contain 63\% of the unhealthy days. The longest lasted 89 days, from 5 December 2024, in Munshiganj and Narayanganj, which share a grid cell.
+
+For the forecast, the beginning and the end of an episode are the critical points, because persistence is wrong at each of them by definition. For health protection, the length matters as well: advice to stay indoors can be followed for three days, but not for three months.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.7\textwidth]{episodes.png}
+\caption{Length of the episodes with AQI\,$>$\,150: share of all episodes and share of all unhealthy days that they contain.}\label{fig:episodes}
+\end{figure}
+
 \subsection{Class Distribution and Distribution Shift}
-The next-day category is imbalanced (Figure~\ref{fig:share}). Very Unhealthy+ days are rare (0.5\% of 2023 targets and 1.2\% of 2025 targets). The class mix also shifts over time: the share of Unhealthy days rose from 23.4\% in 2023 to 32.4\% in 2025. A model trained on 2023--2024 therefore has to generalise to a somewhat more polluted year, which is a realistic and demanding test.
+The next-day category is imbalanced (Figure~\ref{fig:share}). Very Unhealthy+ days are rare (0.5\% of 2023 targets and 1.2\% of 2025 targets). The class mix also shifts over time: the share of Unhealthy days rose from 23.4\% in 2023 to 32.4\% in 2025. A model trained on 2023--2024 therefore has to generalise to a year with a different class mix, which is a realistic and demanding test. The next section shows that this shift cannot be attributed to the weather or to emissions alone.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.65\textwidth]{class_share_by_year.png}
-\caption{Share of each next-day AQI category by year, showing the shift towards worse air in 2025.}\label{fig:share}
+\caption{Share of each next-day AQI category by year. The larger share of Unhealthy days in 2025 may partly reflect the change of the source model (Section~\ref{sec:break}).}\label{fig:share}
 \end{figure}
+
+\section{A Break in the Source Data}\label{sec:break}
+The annual means in Table~\ref{tab:season} contain a contradiction. From 2024 to 2025 the mean \PM{2.5} rose from 42.7 to 47.3\,$\mu$g/m$^3$, while the mean \PM{10} \emph{fell} from 61.0 to 51.7\,$\mu$g/m$^3$. Since \PM{10} includes \PM{2.5}, the two usually rise and fall together. Figure~\ref{fig:break} shows the reason. Until 11 November 2024, the median ratio \PM{2.5}/\PM{10} across the districts lay mostly between 0.6 and 0.7, with a clear upper limit at 0.7. It was 0.70 on 11 November, 0.79 on 12 November and 0.96 on 13 November. The median over all district-days is 0.68 up to 12 November 2024 and 0.95 afterwards.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.95\textwidth]{cams_break.png}
+\caption{Break in the source data. (a) Median \PM{2.5}/\PM{10} ratio across the 64 districts for each day. (b) Monthly mean concentrations. The dashed line marks 12 November 2024, when CAMS moved to IFS cycle 49R1.}\label{fig:break}
+\end{figure}
+
+A change of this size within two days, in all districts at once, is very unlikely to be a change in the air. It coincides exactly with the date on which ECMWF replaced IFS cycle 48R1 by cycle 49R1 in the CAMS global system, 12 November 2024~\cite{cams49r1}. The new cycle revised the representation of aerosols~\cite{remy2024}. The coincidence in time and the documented content of the upgrade make it the most likely cause, although the dataset itself carries no information about the model version.
+
+The break matters for this thesis in four ways:
+\begin{itemize}
+\item \textbf{Interpretation of trends.} The higher \PM{2.5} and AQI of 2025 may be partly an effect of the new model version. The data do not allow a conclusion that the air over Bangladesh became worse in 2025.
+\item \textbf{Position in the split.} The test year lies entirely after the break. Of the training samples, only those with a feature date from 13 November to 30 December 2024 do, which is 3{,}072 of 46{,}336 (6.6\%). The models were therefore trained mostly on the old relation between \PM{2.5} and \PM{10} and tested on the new one.
+\item \textbf{Validation.} The 2024 validation year, on which the ensemble and the hyperparameters were chosen, lies for about 87\% of its days before the break. The selection was made for conditions that differ from those of the test year.
+\item \textbf{Meaning of the test.} The 2025 results measure the performance under a real distribution shift, of the kind that an operational system would meet whenever its data provider changes the model. They are a harder test than an undisturbed year would have been, but they do not show how the models would have performed without the break.
+\end{itemize}
+The break was found during the extended data analysis, after the experiments had been completed. In line with the rule that the 2025 results must not influence the design, no model was changed or retrained in response.
+
+\section{Summary of the Data Analysis}
+The analysis gives five facts that shape the following chapters. The pollution is seasonal, with two thirds of winter days above AQI\,150. It is strongly persistent, with a one-day autocorrelation of 0.92. Category changes are almost always changes to a neighbouring class. The highest class is very rare and unstable. The data source has a coarse grid, a probable low bias and a break in November 2024.
 
 %================ CHAPTER 4 ================
 \chapter{Methodology}\label{ch:method}
@@ -319,6 +573,22 @@ Figure~\ref{fig:pipeline} summarises the methodology. The daily records are clea
 \caption{Overview of the methodology.}\label{fig:pipeline}
 \end{figure}
 
+The methodology follows four principles. Information from the future is never used. All decisions are made on data from before 2025. Every model sees the same features, the same split and the same test samples. Results that do not favour the proposed model are reported in the same way as those that do. Table~\ref{tab:leakcontrols} shows how these principles address the four routes of leakage described in Chapter~\ref{ch:lit}.
+
+\begin{table}[htbp]
+\centering\small\caption{Controls against data leakage.}\label{tab:leakcontrols}
+\begin{tabular}{p{2.6cm}p{5.6cm}p{5.6cm}}
+\toprule
+Type of leakage & How it could occur here & Control \\ \midrule
+Target leakage & \PM{2.5} of the target day used as an input & Inputs end at day $t$, target is day $t+1$; checked by an automated test \\
+Temporal leakage & Test days placed between training days & Split by the date of the target; an automated test checks that all training targets precede all test targets \\
+Preprocessing leakage & Scaling or SMOTE fitted on all data & Scaler and SMOTE fitted on the training part only \\
+Selection leakage & Ensemble or hyperparameters chosen on 2025 & Both chosen on 2024 with models trained on 2023; design frozen before testing \\
+Leakage between districts & Rolling windows running from one district into the next & Lags and windows computed within each district \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Target Construction}
 For district $d$ and day $t$, the target is derived from AQI$_{d,t+1}$:
 \begin{itemize}
@@ -329,6 +599,17 @@ The last day of each district has no next day and is dropped.
 
 \section{Feature Engineering}
 All 27 features use only information available up to day $t$ (Table~\ref{tab:features}). Lags and rolling statistics are computed separately within each district, so information never leaks between districts. The first days of each district, which lack a complete 7-day history, are removed. This leaves 69{,}696 samples.
+
+The groups were chosen for the following reasons:
+\begin{itemize}
+\item \textbf{Current pollution} is the strongest single source of information, as the autocorrelation in Section~\ref{sec:acf} shows. All three quantities are kept because \PM{2.5} and \PM{10} carry different information about combustion particles and dust, and because the AQI is the scale on which the target is defined.
+\item \textbf{Lags} give the direction of the recent change. An AQI of 145 that follows 120 means something different from 145 that follows 170.
+\item \textbf{Rolling means} describe the background level and reduce the influence of single unusual days. The 3-day mean covers the memory of the anomalies, and the 7-day mean follows the slower seasonal change.
+\item \textbf{Weather} on the current day represents dispersion by wind and removal by rain. The 3-day rainfall sum also separates a single shower from a rainy period, during which the ground stays wet and releases less dust.
+\item \textbf{Season} is encoded as a point on a circle, so that December and January are neighbours. With the month as a plain number they would be the two most distant values. The day of the week allows for weekly patterns in traffic and industry.
+\item \textbf{Location} lets one national model learn regional differences. Coordinates were preferred to 64 indicator variables, because neighbouring districts then have similar inputs.
+\end{itemize}
+Tomorrow's weather is not used. A real system could add a weather forecast, but the dataset contains only recorded values. Using the recorded weather of day $t+1$ as if it were a forecast would introduce information that is not available at the time of prediction. Appendix~\ref{app:features} defines every feature.
 
 \begin{table}[htbp]
 \centering\caption{The 27 input features (all known on day $t$).}\label{tab:features}
@@ -349,7 +630,14 @@ Location & Latitude, longitude & 2 \\
 \end{table}
 
 \section{Chronological Split}
-All samples whose target date falls in 2023--2024 form the training set (46{,}336 samples), and all samples with a 2025 target form the test set (23{,}360 samples). This mirrors real use: a model is built on the past and used on the future. An automated test checks that every training target precedes every test target, and that each target equals the next day's recorded AQI.
+All samples whose target date falls in 2023--2024 form the training set (46{,}336 samples), and all samples with a 2025 target form the test set (23{,}360 samples). This mirrors real use: a model is built on the past and used on the future. An automated test checks that every training target precedes every test target, and that each target equals the next day's recorded AQI. Figure~\ref{fig:split} shows the two stages. In the first, models trained on 2023 are compared on 2024 to choose the ensemble and the hyperparameters. In the second, the chosen configurations are trained again on both years and evaluated once on 2025.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.9\textwidth]{split_timeline.png}
+\caption{Use of the three years in the design stage and in the final evaluation.}\label{fig:split}
+\end{figure}
+
+
 
 \section{Standardisation}
 Each feature $x$ is standardised as $z=(x-\mu)/\sigma$, where the mean $\mu$ and the standard deviation $\sigma$ are computed on the training set only.
@@ -359,7 +647,7 @@ In the balanced setting, SMOTE~\cite{chawla2002} creates synthetic samples for e
 \begin{equation}
 \mathbf{x}_{new}=\mathbf{x}_i+\lambda\,(\mathbf{x}_{nn}-\mathbf{x}_i),\qquad \lambda\sim U(0,1),
 \end{equation}
-where $\mathbf{x}_i$ is a minority sample and $\mathbf{x}_{nn}$ is one of its $k=5$ nearest minority neighbours. The test set is never resampled. Table~\ref{tab:classes} shows the class counts.
+where $\mathbf{x}_i$ is a minority sample and $\mathbf{x}_{nn}$ is one of its $k=5$ nearest minority neighbours. The test set is never resampled. Table~\ref{tab:classes} shows the class counts. The Very Unhealthy+ class grows from 164 to 15{,}131 samples. For every real sample there are then about 91 synthetic ones, all of them located on line segments between the same 164 points. This extreme ratio is a reason to examine precision as well as recall for this class. SMOTE is applied after standardisation, so that no feature dominates the search for neighbours because of its unit.
 
 \begin{table}[htbp]
 \centering\caption{Class distribution (district-days) of the training and test sets.}\label{tab:classes}
@@ -420,7 +708,21 @@ Vote-XLCL (Figure~\ref{fig:vote}) combines four complementary learners by soft v
 \begin{equation}
 \bar{\mathbf p}(\mathbf x)=\frac14\sum_{k\in\{\text{XGB},\text{LGBM},\text{CB},\text{LR}\}}\mathbf p_k(\mathbf x),\qquad \hat y=\arg\max_c\ \bar p_c(\mathbf x).
 \end{equation}
-The three boosters grow trees in different ways (level-wise, leaf-wise and symmetric with ordered boosting), so they make partly different errors. LR adds a smooth, low-variance linear decision boundary. Soft voting has no meta-learner to fit, so unlike stacking it cannot overfit the combination step.
+The members were chosen from different positions between bias and variance. As Equation~\ref{eq:ensvar} shows, averaging pays only when the errors of the members differ. The three boosters grow trees in different ways (level-wise, leaf-wise and symmetric with ordered boosting), so they make partly different errors. LR adds a smooth, low-variance linear decision boundary. Soft voting has no meta-learner to fit, so unlike stacking it cannot overfit the combination step.
+
+Averaging probabilities also uses more information than counting votes. Consider, as an illustration with invented numbers, a day on which the four members assign the probabilities 0.48, 0.47, 0.49 and 0.80 to ``Unhealthy'' in the binary task. A majority vote would give ``not Unhealthy'' by three to one. The mean probability is 0.56, and soft voting issues the warning, because three members are undecided and one is confident. The same mechanism can also work in the wrong direction if a member is confident and wrong, which is why poorly calibrated models are unsuitable as members.
+
+The complete procedure is as follows:
+\begin{enumerate}
+\item Load the 64 files, sort by district and date, and compute the 27 features within each district.
+\item Attach the category of day $t+1$ as the label and remove rows with an incomplete history or without a next day.
+\item Divide the rows by the year of the target date into training (2023--2024) and test (2025).
+\item Fit the scaler on the training rows and apply it to both parts.
+\item In the balanced setting, apply SMOTE to the training rows.
+\item Fit XGB, LGBM, CB and LR independently on the same training rows.
+\item For each test row, average the four probability vectors with equal weights and return the class with the highest mean.
+\end{enumerate}
+The weights are equal by design. Weights could be fitted on the validation year, but that would add parameters and with them another way to adapt to one particular year.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.55\textwidth]{fig2_vote_xlcl.png}
@@ -429,6 +731,8 @@ The three boosters grow trees in different ways (level-wise, leaf-wise and symme
 
 \section{Model Selection Without the Test Set}
 To avoid tuning on the test set, the ensemble design was chosen \emph{before} any 2025 result was seen. Each candidate was trained on 2023 and evaluated on 2024 (Table~\ref{tab:selection}). Vote-XLCL was the best candidate for both tasks, and it was then fixed. After the 2025 results were known, the design was deliberately \emph{not} changed.
+
+The table also shows how small the differences between the candidates are. On the five-class task, Vote-XLCL is 0.4 accuracy points ahead of the best single model. Adding LR to the three boosters raises the accuracy from 0.845 to 0.851, although LR alone (0.844) is no better than LGBM or XGB (0.847), which is what Equation~\ref{eq:ensvar} predicts for a member with different errors. Both stacking variants are below the best single booster. No candidate reaches a macro-F1 above 0.69 on the five-class task, because the 2024 validation year contains very few Very Unhealthy+ days (0.2\% of the targets).
 
 \begin{table}[htbp]
 \centering\caption{Model selection on the 2024 validation year (trained on 2023; untuned settings).}\label{tab:selection}
@@ -453,6 +757,23 @@ Soft vote XGB+LGBM+CB & 0.845 & 0.675 & 0.943 & 0.931 \\
 \section{Hyperparameter Tuning}
 LGBM and XGB, which are also members of both ensembles, were tuned separately for each task by random search~\cite{bergstra2012} with 30 iterations per model. Each configuration was trained on 2023 and scored by the MCC on 2024, so the 2025 test year played no part. Table~\ref{tab:space} gives the search space and Figure~\ref{fig:tuning} the search progress. XGB found its best configuration at iteration 4 for both tasks, which is why its tuned settings are the same for both. The other models use fixed settings (Table~\ref{tab:hp}).
 
+Table~\ref{tab:tunegain} compares the validation MCC before and after tuning. (The default settings were evaluated in the earlier selection run, with older library versions, so very small differences should not be over-interpreted.) The gain is small for the binary task (0.002--0.006) and larger for the five-class task (0.011--0.013). After tuning, the single XGB model (0.801) is better on the validation year than the untuned Vote-XLCL that had been selected (0.795). The comparison of the ensemble with tuned boosters is therefore open before the test, and Chapter~\ref{ch:results} shows that it stays close.
+
+\begin{table}[htbp]
+\centering\caption{Validation MCC on 2024: default settings, and minimum, median and maximum over the 30 random-search configurations.}\label{tab:tunegain}
+\begin{tabular}{llcccc}
+\toprule
+Task & Model & Default & Minimum & Median & Maximum (selected) \\ \midrule
+Binary & LGBM & 0.867 & 0.838 & 0.857 & 0.869 \\
+Binary & XGB & 0.863 & 0.837 & 0.849 & 0.869 \\
+Five-class & LGBM & 0.789 & 0.772 & 0.789 & 0.799 \\
+Five-class & XGB & 0.788 & 0.777 & 0.789 & 0.801 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The learning rate had the strongest effect among the searched parameters (Figure~\ref{fig:tunelr}). Its rank correlation with the validation MCC is negative in all four searches, from $-0.46$ (binary LGBM) to $-0.81$ (five-class XGB). A likely reason is that high learning rates fit the training year too closely and transfer less well to the following year. The fraction of features sampled per tree has the opposite effect (rank correlation 0.45 to 0.71). Here the explanation may be that the current \PM{2.5} is so important that trees which do not see it are weak.
+
 \begin{table}[htbp]
 \centering\caption{Random-search space for LGBM and XGB.}\label{tab:space}
 \begin{tabular}{lll}
@@ -471,6 +792,11 @@ reg\_lambda & 0.001--10 (log) & 0.001--10 (log) \\
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.9\textwidth]{tuning_progress.png}
 \caption{Random-search progress: validation MCC on 2024 for each configuration (dots) and the best so far (lines).}\label{fig:tuning}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.9\textwidth]{tuning_learning_rate.png}
+\caption{Validation MCC of all random-search configurations against the learning rate.}\label{fig:tunelr}
 \end{figure}
 
 \begin{table}[htbp]
@@ -512,9 +838,17 @@ For the multi-class task, precision, recall and F1 are averaged with class-size 
 \end{equation}
 (with its multi-class generalisation). Cohen's kappa~\cite{cohen1960} measures agreement beyond chance, $\kappa=(p_o-p_e)/(1-p_e)$. The ROC-AUC~\cite{fawcett2006} is the one-vs-rest macro average.
 
+\textbf{Worked example.} The binary confusion matrix of Vote-XLCL without SMOTE (Chapter~\ref{ch:results}) has $TP=7{,}188$, $TN=14{,}743$, $FP=785$ and $FN=644$. The recall for unhealthy days is $7{,}188/7{,}832=0.918$ and the precision is $7{,}188/7{,}973=0.902$. The accuracy is $(7{,}188+14{,}743)/23{,}360=0.939$. For the MCC,
+\begin{equation}
+\text{MCC}=\frac{7188\cdot14743-785\cdot644}{\sqrt{7973\cdot7832\cdot15528\cdot15387}}=0.863 .
+\end{equation}
+For Cohen's kappa, the agreement expected by chance is $p_e=0.552$, which gives $\kappa=(0.939-0.552)/(1-0.552)=0.863$. A classifier that always predicted ``not Unhealthy'' would reach an accuracy of 0.665 on this test set, but an MCC and a $\kappa$ of zero. This is why the MCC, which is high only if the model performs well on both classes~\cite{chicco2020}, was used as the tuning criterion.
+
+\textbf{Reading the metrics together.} No single number is sufficient for this problem. Accuracy answers how often the forecast is right on an average day. Macro-F1 answers whether every category is handled well, including the rare one. The AUC describes the ranking of days by risk independently of the decision threshold, which matters if an authority wants to choose its own threshold. The FPR describes the burden of false alarms.
+
 \textbf{McNemar test.} To check whether two models differ beyond chance, the exact McNemar test~\cite{mcnemar1947,dietterich1998} compares their paired predictions on the same test samples. Let $b$ be the number of samples that the proposed model gets right and the other model gets wrong, and $c$ the reverse. Under the null hypothesis, $b\sim\text{Binomial}(b+c,\,0.5)$, and differences with $p<0.05$ are called significant.
 
-\textbf{Seeds.} Every experiment is repeated with five random seeds (96, 7, 42, 123 and 2025), which control SMOTE and all stochastic learners. The results are reported for the main run (seed 96) and as the mean$\pm$standard deviation over the five seeds.
+\textbf{Seeds.} Every experiment is repeated with five random seeds (96, 7, 42, 123 and 2025), which control SMOTE and the stochastic learners. GBC is an exception: its random state is fixed in the code, so its variation reflects only SMOTE. LR, KNN, GNB, ADB and SVM are deterministic or nearly so on a given training set. In the imbalanced setting these models have a standard deviation of zero, which says nothing about their robustness. The results are reported for the main run (seed 96) and as the mean$\pm$standard deviation over the five seeds.
 
 \section{Implementation Environment}
 The pipeline is written in Python. The final experiments (tuning and five seeds) ran on Google Colab with scikit-learn 1.6.1, XGBoost 3.4.1, LightGBM 4.6.0, CatBoost 1.2.10, imbalanced-learn 0.14.2 and SHAP 0.54.1. Development and figures were done on an Apple MacBook Air (M2, 16\,GB). Automated tests check for leakage and verify the baseline. All code is available at \url{https://github.com/pshawon/aqi-bd}.
@@ -522,7 +856,7 @@ The pipeline is written in Python. The final experiments (tuning and five seeds)
 %================ CHAPTER 5 ================
 \chapter{Results}\label{ch:results}
 
-This chapter reports the results on the unseen 2025 test year. Tables~\ref{tab:bi}--\ref{tab:ms} give all metrics for the main run (seed 96). Section~\ref{sec:robust} gives the averages over five seeds. The best value in each column is shown in bold. An asterisk ($^\ast$) marks the proposed model.
+This chapter reports the results on the unseen 2025 test year. Tables~\ref{tab:bi}--\ref{tab:ms} give all metrics for the main run (seed 96). Section~\ref{sec:robust} gives the averages over five seeds. Later sections examine the results by class, by month, by distance from the class boundaries and by computational cost. The best value in each column is shown in bold. An asterisk ($^\ast$) marks the proposed model.
 
 \section{Binary Task: Unhealthy or Not}
 \textbf{Without balancing} (Table~\ref{tab:bi}), Vote-XLCL obtains accuracy 0.939, macro-F1 0.932, MCC 0.863 and AUC 0.986. This is the best or tied-best value in every column, and LGBM is tied with it throughout. The McNemar test shows that Vote-XLCL is significantly better than 13 of the 14 other models, including tuned XGB ($p=0.017$), but not LGBM ($p=0.96$). The persistence baseline reaches only 0.895 accuracy and 0.764 MCC. The learned models therefore add 4.4 accuracy points and 0.10 MCC beyond ``tomorrow equals today''.
@@ -549,7 +883,7 @@ Model & Acc & P & R & F1 & MF1 & FPR & MCC & CK & AUC \\ \midrule
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:cmbin} shows the binary confusion matrices of Vote-XLCL, and Figure~\ref{fig:rocbin} shows the ROC curves of all models. Errors are roughly balanced between false alarms and missed unhealthy days. All the boosted models have ROC curves close to the top-left corner. The persistence baseline yields a single point rather than a curve, because its ``probabilities'' are hard 0/1 values.
+Figure~\ref{fig:cmbin} shows the binary confusion matrices of Vote-XLCL, and Figure~\ref{fig:rocbin} shows the ROC curves of all models. Without SMOTE, the errors are roughly balanced: 785 false alarms and 644 missed unhealthy days. With SMOTE, the missed days fall by 242 to 402, while the false alarms rise by 274 to 1{,}059. The accuracy hides this change almost completely, because the two effects cancel. The recall for unhealthy days rises from 91.8\% to 94.9\%, and the precision falls from 90.2\% to 87.5\%. For a warning service the second setting may be preferable, although its accuracy is marginally lower. All the boosted models have ROC curves close to the top-left corner. The persistence baseline yields a single point rather than a curve, because its ``probabilities'' are hard 0/1 values.
 
 \begin{figure}[htbp]
 \centering
@@ -604,18 +938,71 @@ Model & Acc & P & R & F1 & MF1 & FPR & MCC & CK & AUC \\ \midrule
 \caption{Micro-averaged one-vs-rest ROC curves on the five-class task (seed 96).}\label{fig:rocmulti}
 \end{figure}
 
+\subsection{Results by Class}\label{sec:perclass}
+Table~\ref{tab:perclass} and Figure~\ref{fig:perclass} break the five-class results down by category. In the four frequent classes, Vote-XLCL is better than persistence on F1 in both settings. The largest gain is in USG, where F1 rises from 0.596 to about 0.745. USG is nevertheless the weakest of the frequent classes for every forecast, because it has a neighbour on both sides.
+
+\begin{table}[htbp]
+\centering\small\caption{Precision (P), recall (R) and F1 by class on the 2025 test set: persistence and Vote-XLCL (seed 96).}\label{tab:perclass}
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{Persistence} & \multicolumn{3}{c}{Vote-XLCL, imbalanced} & \multicolumn{3}{c}{Vote-XLCL, SMOTE} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Class & P & R & F1 & P & R & F1 & P & R & F1 \\ \midrule
+\tabin{per_class}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=1.0\textwidth]{per_class.png}
+\caption{Precision, recall and F1 by class for persistence and for Vote-XLCL with both training settings (2025, seed 96).}\label{fig:perclass}
+\end{figure}
+
+The Very Unhealthy+ class behaves differently, and this is one of the most important results of the study. Without SMOTE, Vote-XLCL finds only 81 of the 272 days, a recall of 29.8\%. Persistence, which needs no model at all, finds 168 of them (61.8\%). The more accurate forecast is thus the \emph{worse} one for the most dangerous days. With 164 training samples among 46{,}336, the model has learned that this class is almost never the best guess. When it does predict the class, it is usually right (precision 78.6\%).
+
+With SMOTE, the recall rises to 81.3\%, well above persistence, and the precision falls to 61.0\%, about the same as persistence (61.8\%). The F1 of the class is 0.697, against 0.618 for persistence and 0.432 without balancing. Balancing is therefore not a refinement for this class. It is the condition under which the model is better than the naive forecast.
+
+\subsection{Using the Five-Class Model as a Binary Alert}
+The five-class predictions can be reduced to the binary question by merging the classes above and below AQI\,150. The confusion matrices give an accuracy of 0.936 without SMOTE and 0.938 with SMOTE. The dedicated binary models reach 0.939 and 0.938. One five-class model can therefore serve both purposes with almost no loss, which would simplify an operational system.
+
 \section{Comparison with the Persistence Baseline}
 Persistence is a strong baseline because air quality changes slowly: today's category is the same as tomorrow's on 89.5\% of district-days for the binary task and 74.2\% for the five-class task. The learned models capture what persistence cannot. Rain or wind arriving after a polluted day, the start of the winter build-up and the end of an episode all change tomorrow's category. As a result, Vote-XLCL improves the MCC from 0.764 to 0.863 (binary) and from 0.643 to 0.783 (five-class). This answers RQ2: the models add real forecasting skill.
 
+\subsection{When Persistence Fails}\label{sec:persist}
+Figure~\ref{fig:persist}(a) shows the accuracy of persistence for each month of 2025. In the binary task it is nearly perfect in the monsoon (99.5\% in August), since hardly any day comes near the threshold. It is weakest in March (75.4\%) and in October and November (81.7\% each), when the AQI crosses 150 repeatedly. In the five-class task the lowest value is reached in October (63.4\%). A national accuracy averaged over the year is therefore dominated by easy months, and the months in which a forecast is needed most are the transition months. By district, the five-class accuracy of persistence ranges from 67.9\% (Feni) to 80.3\% (Cox's Bazar).
+
+Figure~\ref{fig:persist}(b) shows the second source of difficulty. If the next day's AQI lies within 5 points of a class boundary, persistence is right in only 57\% of cases, against 86\% when it is more than 20 points away. About 42\% of the 2025 targets lie within 10 points of a boundary. For these days, a small change of the AQI decides between ``correct'' and ``wrong'', although the health risk hardly differs. This sets a practical limit to the five-class accuracy of any model.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.95\textwidth]{persistence_diagnostics.png}
+\caption{Accuracy of the persistence forecast on the 2025 test set: (a) by month; (b) five-class accuracy by the distance (in AQI points) between the next day's AQI and the nearest class boundary.}\label{fig:persist}
+\end{figure}
+
+\subsection{Skill of All Models Relative to Persistence}
+Figure~\ref{fig:gain} shows the difference in MCC between every model and persistence, averaged over the five seeds. Vote-XLCL, XGB and LGBM gain about 0.10 on the binary task and 0.12--0.14 on the five-class task. Several models do not reach the baseline. GNB and KNN are worse than persistence in all four settings. Stack-LDXR falls below it on the binary task with SMOTE ($-0.033$), and the linear SVM does so on the five-class task with SMOTE. ADB is level with it on the five-class task without balancing.
+
+Two properties of the data probably explain the failures. GNB assumes that the features are independent within each class, but the lags and rolling means are strongly correlated, so it counts the same evidence many times. KNN gives equal weight to all 27 standardised features, and the few informative ones are diluted by the others. Without the baseline, an accuracy of 0.89 for KNN on the binary task would have looked respectable.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=1.0\textwidth]{mcc_gain.png}
+\caption{Difference in MCC between each model and the persistence baseline, mean over five seeds. Negative values mean that the model is worse than ``tomorrow equals today''.}\label{fig:gain}
+\end{figure}
+
+
 \section{Effect of Data Balancing}
-Figure~\ref{fig:compare} compares the macro-F1 of every model before and after SMOTE. In the five-class task, SMOTE raises the macro-F1 of the boosting models (LGBM 0.702 to 0.792, CB 0.703 to 0.785, Vote-XLCL 0.759 to 0.801) and of ADB (0.460 to 0.675). It lowers the macro-F1 of LR, MLP, RF and Stack-LDXR.
+Figure~\ref{fig:compare} compares the macro-F1 of every model before and after SMOTE. In the five-class task, SMOTE raises the macro-F1 of the boosting models (LGBM 0.702 to 0.792, CB 0.703 to 0.785, Vote-XLCL 0.759 to 0.801) and of ADB (0.460 to 0.675). It lowers the macro-F1 of LR, MLP, RF and Stack-LDXR. In the binary task, where the classes are only moderately imbalanced, the effect is small for most models.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=\textwidth]{fig_model_comparison.png}
 \caption{Macro-F1 on the 2025 test set for each model, with imbalanced (blue) and SMOTE-balanced (orange) training (seed 96).}\label{fig:compare}
 \end{figure}
 
-The confusion matrices (Figure~\ref{fig:cmmulti}) show where the gain comes from. The recall of Very Unhealthy+ rises from 29.8\% (81/272) to 81.3\% (221/272). The cost is more false alarms: Unhealthy days predicted as Very Unhealthy+ rise from 22 to 141, and more Moderate days are labelled Good. For public-health warnings, missing a very unhealthy day is far more costly than an extra alert, so this trade-off is favourable (RQ3). Nearly all errors fall between \emph{adjacent} categories. Only one or two Moderate days are predicted as Unhealthy, and no Good day is ever predicted as USG or worse. The model therefore respects the ordinal structure of the AQI scale.
+The confusion matrices (Figure~\ref{fig:cmmulti}) show where the gain comes from. The recall of Very Unhealthy+ rises from 29.8\% (81/272) to 81.3\% (221/272). The cost is more false alarms: Unhealthy days predicted as Very Unhealthy+ rise from 22 to 141, and more Moderate days are labelled Good. For public-health warnings, missing a very unhealthy day is far more costly than an extra alert, so this trade-off is favourable (RQ3). 
+
+\subsection{Structure of the Errors}
+Nearly all errors fall between \emph{adjacent} categories. Of the 3{,}663 errors without SMOTE, only 2 skip a category, and of the 3{,}876 errors with SMOTE only 1 does. Persistence makes 6{,}018 errors, of which 55 skip a category. Only one or two Moderate days are predicted as Unhealthy, and no Good day is ever predicted as USG or worse. The model therefore respects the ordinal structure of the AQI scale, although the training treats the classes as unordered.
+
+For a user, this means that a wrong forecast is wrong by one step. The direction of the step still matters. Without SMOTE, 737 USG days are predicted as Moderate and 713 Unhealthy days as USG, which are errors towards too little caution. With SMOTE these fall to 688 and 636. The opposite errors, USG days predicted as Unhealthy, rise only from 775 to 820. In the middle of the scale, SMOTE therefore moves the model slightly towards caution. At the clean end it moves in the other direction: Moderate days predicted as Good rise from 472 to 858. These are the main reason for the lower overall accuracy, and they concern days on which the health risk is low.
 
 \section{Statistical Significance}
 Table~\ref{tab:mcnemar} lists the McNemar $p$-values of Vote-XLCL against every other model in the main run. Vote-XLCL differs significantly from all classical models, from Stack-LDXR and from persistence in every setting. The only models it does not differ from significantly are LGBM in the binary task and XGB in the binary-SMOTE and both five-class settings.
@@ -631,7 +1018,30 @@ Model & Binary, imbal. & Binary, SMOTE & Five-class, imbal. & Five-class, SMOTE 
 \end{table}
 
 \section{Robustness Across Seeds}\label{sec:robust}
-Table~\ref{tab:seeds} and Figure~\ref{fig:seeds} summarise the five seeds. The variation is small (the accuracy standard deviation is at most 0.003 for Vote-XLCL, XGB and LGBM), so the rankings are stable. Vote-XLCL is the only model in the top two in all 20 runs (4 settings $\times$ 5 seeds). It ranks first in 9 of them and has the highest mean AUC in every setting. In the binary task it equals or exceeds every model on average. In the five-class task, tuned XGB is ahead by 0.1--0.2 accuracy points, and this difference is significant in only 2 of the 10 five-class runs, both with SMOTE. Appendix~\ref{app:seeds} gives the full five-seed tables.
+Table~\ref{tab:seeds} and Figure~\ref{fig:seeds} summarise the five seeds. The variation is small (the accuracy standard deviation is at most 0.003 for Vote-XLCL, XGB and LGBM), so the rankings are stable. Vote-XLCL is the only model in the top two in all 20 runs (4 settings $\times$ 5 seeds). It ranks first in 9 of them and has the highest mean AUC in every setting. In the binary task it equals or exceeds every model on average. In the five-class task, tuned XGB is ahead by 0.1--0.2 accuracy points, and this difference is significant in only 2 of the 10 five-class runs, both with SMOTE. Appendix~\ref{app:seeds} gives the full five-seed tables, and Appendix~\ref{app:runs} lists the individual runs of the three best models.
+
+Figure~\ref{fig:ranks} and Table~\ref{tab:ranks} show the rank of every model in every run. Three groups are visible. Vote-XLCL, XGB and LGBM occupy the first three places in all 20 runs. CB, LR and RF form a second group, with mean ranks between 4.7 and 6.3. The remaining models change their position strongly with the setting: the linear SVM is fourth to sixth on the binary task but ninth to thirteenth on the five-class task. The rank of Stack-LDXR lies between 9 and 15.
+
+\begin{table}[htbp]
+\centering\small\caption{Mean accuracy rank over five seeds (1 = best of 15), and number of runs (of 20) in which each model is in the top two or ranks first. Tied models share a rank.}\label{tab:ranks}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{2}{c}{Binary} & \multicolumn{2}{c}{Five-class} & & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & Imbal. & SMOTE & Imbal. & SMOTE & Overall & Top 2 & First \\ \midrule
+\tabin{mean_rank}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.98\textwidth]{rank_heatmap.png}
+\caption{Accuracy rank of each model in each of the 20 runs (1 = best of 15; darker is better). Models are sorted by their mean rank.}\label{fig:ranks}
+\end{figure}
+
+The rank must be read together with the size of the differences. On the five-class task without SMOTE, the first three models lie within 0.5 accuracy points of each other. Being second instead of first is of no practical importance there, while the distance between the first group and the last places exceeds ten points.
+
+The stability also differs between models. MLP varies more than the boosters (standard deviation of the accuracy up to 0.011), as expected from a network with random initialisation and early stopping. The largest variation is that of ADB on the five-class task with SMOTE (0.039). A single run of such a model could have led to a wrong conclusion, which justifies the repetition over seeds.
 
 \begin{table}[htbp]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
@@ -652,8 +1062,28 @@ Model & Acc & MF1 & Acc & MF1 & Acc & MF1 & Acc & MF1 \\ \midrule
 \caption{Test accuracy of the top five models over five seeds (dots) and their mean (bars). Vote-XLCL is shown in orange.}\label{fig:seeds}
 \end{figure}
 
+\section{Computational Cost}
+Table~\ref{tab:time} gives the mean training times on Google Colab. They depend on the hardware assigned to each session and should be read as orders of magnitude. For the largest training set (five classes with SMOTE, 75{,}655 samples), Vote-XLCL needs 72\,s, which is roughly the sum of its four members. XGB alone needs 27\,s and LGBM 10\,s. Stack-LDXR needs 450\,s, about six times as long as Vote-XLCL, because each base learner is trained again in every fold. It is the most expensive model and one of the less accurate ones (Figure~\ref{fig:cost}).
+
+\begin{table}[htbp]
+\centering\small\caption{Mean training time in seconds over five seeds (Google Colab).}\label{tab:time}
+\begin{tabular}{lcccc}
+\toprule
+Model & Binary, imbal. & Binary, SMOTE & Five-class, imbal. & Five-class, SMOTE \\ \midrule
+\tabin{fit_time}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.72\textwidth]{cost_accuracy.png}
+\caption{Mean accuracy against mean training time on the five-class task with SMOTE (five seeds). KNN only stores the training data, so its training time is close to zero.}\label{fig:cost}
+\end{figure}
+
+For a daily service, all these times are negligible, since the model would be retrained rarely and a prediction for 64 districts is a small batch. The cost matters more for research: the difference between one minute and seven minutes per fit decides how many seeds and configurations can be tested.
+
 \section{Explainability with SHAP}
-SHAP~\cite{lundberg2017} assigns each feature its contribution to a prediction, based on Shapley values from game theory. Figure~\ref{fig:shap} shows the mean absolute SHAP values of the LGBM member of Vote-XLCL, computed on 2{,}000 test samples. In both tasks, today's \PM{2.5} dominates, followed by \PM{10} and today's AQI. This reflects the strong day-to-day persistence of pollution. Rainfall comes next, consistent with wet deposition, followed by the 3- and 7-day \PM{2.5} means, lagged PM values and the previous day's temperature. These drivers agree with the exploratory analysis (Figure~\ref{fig:box}) and with known atmospheric behaviour (RQ5).
+SHAP~\cite{lundberg2017} assigns each feature its contribution to a prediction, based on Shapley values from game theory. Figure~\ref{fig:shap} shows the mean absolute SHAP values of the LGBM member of Vote-XLCL, computed on 2{,}000 test samples. In both tasks, today's \PM{2.5} dominates by a wide margin, which reflects the strong day-to-day persistence of pollution. The order of the following features differs. In the binary task they are today's AQI, rainfall, \PM{10}, wind speed and latitude. In the five-class task they are \PM{10}, today's AQI, rainfall, and the 3- and 7-day \PM{2.5} means. Rainfall is the most important weather variable in both, consistent with wet deposition. These drivers agree with the exploratory analysis (Figure~\ref{fig:box}) and with known atmospheric behaviour (RQ5).
 
 \begin{figure}[htbp]
 \centering
@@ -661,6 +1091,19 @@ SHAP~\cite{lundberg2017} assigns each feature its contribution to a prediction, 
 \begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth]{shap_multi_smote.png}\caption{Five-class}\end{subfigure}
 \caption{Mean $|$SHAP$|$ feature importance (SMOTE training, LGBM member of Vote-XLCL, seed 96).}\label{fig:shap}
 \end{figure}
+
+Three details deserve attention. First, the importance of \PM{2.5} relative to the AQI is notable, because the target is an AQI category. The concentration carries more information than the index: in the compressed range between 55.5 and 150.4\,$\mu$g/m$^3$, two days with a similar AQI can differ widely in \PM{2.5}, and the day with the higher concentration is further from falling below the threshold. Second, location and season have little direct importance. Their information is already contained in the current pollution level, so one national model works without a strong dependence on the coordinates. Third, \PM{10} is the second most important feature in the five-class task, and its relation to \PM{2.5} is the one that changed in November 2024 (Section~\ref{sec:break}). A model that relies on it is more exposed to that break.
+
+The SHAP values were computed for the LGBM member only. They describe one of four members, and LR in particular may weight the features differently.
+
+\section{Summary of the Results}
+\begin{itemize}
+\item On the binary task, Vote-XLCL reaches 0.939 accuracy and is tied with LGBM. On the five-class task it reaches 0.844 and is tied with XGB.
+\item The gain over persistence is 4.4 and 10.2 accuracy points. GNB and KNN do not reach the baseline.
+\item Without SMOTE, the ensemble detects fewer Very Unhealthy+ days than persistence. With SMOTE it detects clearly more (81.3\% against 61.8\%).
+\item Practically all errors are between neighbouring classes, and they concentrate near the class boundaries and in the transition months.
+\item Stack-LDXR is the most expensive model and ranks between 9th and 15th in the individual runs.
+\end{itemize}
 
 %================ CHAPTER 6 ================
 \chapter{Discussion}\label{ch:discussion}
@@ -670,26 +1113,60 @@ SHAP~\cite{lundberg2017} assigns each feature its contribution to a prediction, 
 
 \textbf{RQ2 (ensemble versus single models and baseline).} All the strong models beat persistence clearly. Vote-XLCL is the most \emph{consistent} model: it is in the top two of every run and has the best AUC everywhere. On the five-class task, however, a tuned XGB matches it. Gains from ensembling over a well-tuned booster are therefore real but small. This finding is reported openly rather than hidden.
 
-\textbf{RQ3 (SMOTE).} SMOTE barely changes overall accuracy, but it is valuable for the rare, most dangerous class. It raises Very Unhealthy+ recall from 29.8\% to 81.3\%, at the cost of more false alarms.
+\textbf{RQ3 (SMOTE).} SMOTE barely changes overall accuracy, but it is valuable for the rare, most dangerous class. It raises Very Unhealthy+ recall from 29.8\% to 81.3\%, at the cost of more false alarms. The comparison with persistence (61.8\%) shows that this is more than an improvement of a weak class: without balancing, the ensemble should not be used to warn of very unhealthy days at all.
 
-\textbf{RQ4 (transfer of Stack-LDXR).} The stacking design that performed best for lung-cancer diagnosis~\cite{paul2025} ranks 10th or lower out of 15 in every setting here. A strong ensemble in one domain does not automatically transfer to another. The likely reasons are the RF meta-learner, which overfits the out-of-fold probabilities, and the weak DT member.
+\textbf{RQ4 (transfer of Stack-LDXR).} The stacking design that performed best for lung-cancer diagnosis~\cite{paul2025} ranks 10th or lower out of 15 in every setting here. A strong ensemble in one domain does not automatically transfer to another. The likely reasons are the RF meta-learner, which can overfit the out-of-fold probabilities, and the weak DT member. The cross-validation inside the stacking may add to the problem, since its folds do not respect the order of time and the meta-learner is therefore trained on probabilities that are more optimistic than those it receives for a future year. These explanations were not tested separately.
 
 \textbf{RQ5 (drivers).} Current pollution levels, rainfall and recent pollution history drive the predictions, which is physically plausible.
 
+\section{Why the Gain over a Tuned Booster Is Small}
+The ensemble was expected to outperform its members. On the validation year with default settings it did, on both tasks. After tuning, it matches the best member rather than beating it. Three reasons are plausible.
+
+First, the members are similar. Three of the four are boosted trees trained on the same features, and Equation~\ref{eq:ensvar} limits the benefit of averaging correlated errors. Second, the tuned XGB uses a low learning rate, many trees and row and column sampling. It is itself an average over many slightly different trees and has already gained part of what the ensemble could add. Third, the remaining errors lie mostly near the class boundaries. There the outcome depends on tomorrow's weather, which none of the models knows, so all of them fail on the same days.
+
+What the ensemble does provide is reliability. On average, LGBM leads XGB on the binary task, and XGB leads LGBM on the five-class task. Before the test, there was no way to know which booster would lead on which task. Vote-XLCL was never below second place and always had the highest mean AUC. Whether this justifies training four models instead of one depends on the application. For a single task with a careful tuning procedure, one tuned booster is a reasonable and simpler choice.
+
+\section{Performance Under the Data Break}
+The break described in Section~\ref{sec:break} means that the test year differs from most of the training data in the relation between the two most important pollutants. Against this background, an accuracy of 0.939 in 2025 is close to the validation accuracy of 0.946 in 2024, and the five-class accuracy changed from 0.851 to 0.844. These pairs are not strictly comparable, because the validation models were untuned and trained on one year only. They nevertheless suggest that the models did not collapse when the source changed. A probable reason is that the AQI follows \PM{2.5}, the dominant feature, in the same way before and after the break, while the ratio to \PM{10} plays a smaller part.
+
+It remains open how much accuracy the break has cost. This could be studied by training on the period after 12 November 2024 only, once enough data exist, or by removing \PM{10} from the inputs. Such experiments would have to be designed on data other than the 2025 test year, which is now known. The general lesson for users of open forecast archives is to look for changes of the model version before attributing a trend to the atmosphere.
+
 \section{Comparison with Previous Studies}
-The accuracies reported here (0.83--0.94) are lower than the 97--100\% often reported for AQI classification~\cite{islam2024,tirink2025}. This is expected and is not a weakness. Those studies predict the same-day AQI from same-day pollutant concentrations, the quantities from which the AQI is calculated, and evaluate on random splits. In this thesis, the task is a true one-day-ahead forecast evaluated on an unseen year whose class mix has shifted (Unhealthy targets rose from 23.4\% in 2023 to 32.4\% in 2025). Compared with the reference study~\cite{paul2025}, the two-scale and balancing design is kept, but SMOTE is applied only to the training data, the split is chronological, and the model is selected without the test set. These choices make the reported numbers a realistic estimate of real-world performance.
+The accuracies reported here (0.83--0.94) are lower than the 97--100\% often reported for AQI classification~\cite{islam2024,tirink2025}. This is expected and is not a weakness. Those studies predict the same-day AQI from same-day pollutant concentrations, the quantities from which the AQI is calculated, and evaluate on random splits. In this thesis, the task is a true one-day-ahead forecast evaluated on an unseen year whose class mix has shifted (Unhealthy targets rose from 23.4\% in 2023 to 32.4\% in 2025). Compared with the reference study~\cite{paul2025}, the two-scale and balancing design is kept, but SMOTE is applied only to the training data, the split is chronological, and the model is selected without the test set. These choices make the reported numbers a more realistic estimate of operational performance on this data source.
+
+The strictly evaluated studies in the review point in the same direction. Nobin~\cite{nobin2026} reported a mean absolute error of 8.853\,$\mu$g/m$^3$ for \PM{2.5} in 12 Bangladeshi cities, against 10.265\,$\mu$g/m$^3$ for persistence. Farid and Mustafa~\cite{farid2026} found a reduction of the RMSE by 24.7\% over persistence for one-hour forecasts. In this thesis, the five-class error rate falls from 25.8\% to 15.6\%, and the binary error rate from 10.5\% to 6.1\%. The measures are different and cannot be ranked against each other, but all three studies find that a naive forecast is already good and that the models improve on it by a moderate, real amount. Reported accuracies close to 100\% should therefore raise the question of how the target, the inputs and the split were defined.
+
+The spatial result can also be compared. The highest pollution in the north-west agrees with the satellite-based finding of Moniruzzaman~\cite{moniruzzaman2026}. The seasonal cycle agrees with the measurements in Dhaka~\cite{sarwar2023} and Mymensingh~\cite{hossain2025}, while the absolute levels in the dataset are considerably lower than those measured on the ground.
 
 \section{Practical Implications}
-A national next-day warning system could run this model every evening for all 64 districts using freely available forecast data. The binary model (about 94\% accurate) suits a simple ``tomorrow will be unhealthy'' alert. The SMOTE-trained five-class model is better at flagging very unhealthy days. The spatial analysis also suggests that the north-western districts, not only Dhaka, need priority attention in air-quality policy.
+A national next-day warning system could run this model every evening for all 64 districts using freely available data. The binary model (about 94\% accurate) suits a simple ``tomorrow will be unhealthy'' alert. The SMOTE-trained five-class model is better at flagging very unhealthy days. The spatial analysis also suggests that the north-western districts, not only Dhaka, need priority attention in air-quality policy.
 
-\section{Limitations and Threats to Validity}
+\subsection{Design of a Warning Service}
+A daily service based on this work would consist of five steps: download the hourly values of the current day for the 64 district coordinates, form the daily means, compute the 27 features from the last seven days, apply the stored scaler and model, and publish the category with a short advice text. The results suggest the following design choices:
 \begin{itemize}
-\item \textbf{Model-derived data.} The \PM{} and AQI values come from the Open-Meteo/CAMS atmospheric model, not from ground monitors, and may contain model bias. Validation against Department of Environment monitoring stations is needed.
+\item \textbf{Use the SMOTE-trained five-class model.} It covers the binary question with an accuracy of 0.938 and, unlike the unbalanced version, it detects very unhealthy days better than persistence.
+\item \textbf{Publish the probability as well as the category.} Many targets lie close to a boundary. ``Unhealthy, 55\%'' informs better than ``Unhealthy'' alone. The probabilities should first be checked for calibration, which this thesis has not done, and SMOTE is known to shift them towards the rare classes.
+\item \textbf{Choose the threshold together with the users.} A school and a hospital may accept different rates of false alarms. The high AUC shows that the ranking of days by risk is good, so the threshold can be moved without training a new model.
+\item \textbf{Monitor the input data.} A simple check of the \PM{2.5}/\PM{10} ratio would have revealed the change of 12 November 2024 within two days.
+\item \textbf{Keep persistence as a permanent benchmark.} If the service does not beat ``tomorrow equals today'' over a month, something is wrong.
+\end{itemize}
+
+\subsection{Reading a Warning}
+The error rates translate into simple statements. For the binary model with SMOTE, of 100 warnings about 87 or 88 are followed by an unhealthy day. Of 100 unhealthy days, about 95 were announced. For the highest category, about 6 of 10 warnings are correct, and about 8 of 10 very unhealthy days are announced. In the test year, every one of the 141 false alarms for this category fell on an Unhealthy day, on which reducing exposure was advisable anyway. The practical cost of these false alarms is therefore low.
+
+\section{Limitations and Threats to Validity}\label{sec:threats}
+\begin{itemize}
+\item \textbf{Model-derived data.} The \PM{} and AQI values come from the Open-Meteo/CAMS atmospheric model, not from ground monitors, and Table~\ref{tab:external} indicates that they are considerably lower than ground measurements. The results describe how well the model predicts the CAMS-based category, not the category a monitor would report. Validation against DoE monitoring stations is needed.
+\item \textbf{Change of the source model.} The CAMS upgrade of 12 November 2024 separates most of the training data from the test year. Its effect on the accuracy could not be isolated.
+\item \textbf{Shared grid cells and dependent samples.} The 64 districts contain only 55 different pollution series, and neighbouring districts and consecutive days are correlated. The McNemar test treats the 23{,}360 test samples as independent. Its $p$-values are therefore too small, and results close to 0.05, such as $p=0.017$ for XGB on the binary task, should not be taken as strong evidence. Differences with $p<0.001$ are less affected. A block bootstrap over days would be more suitable.
+\item \textbf{Multiple comparisons.} Vote-XLCL was compared with 14 other models in four settings without a correction for multiple testing.
+\item \textbf{Version of the AQI.} The data follow the breakpoints valid before 2024. With the current breakpoints, the class counts would change, above all in the highest class.
+\item \textbf{Missing predictors.} Humidity, boundary-layer height, wind direction and emissions are not in the dataset. Their absence limits the accuracy, especially at the beginning of an episode.
 \item \textbf{One-day horizon.} Only next-day prediction is studied. Longer horizons would be more useful but harder.
 \item \textbf{Independent districts.} Each district is modelled separately, so the transport of pollution between neighbouring districts is not used.
 \item \textbf{Partial tuning.} Only LGBM and XGB were tuned. The other models use standard settings, which may disadvantage them slightly.
 \item \textbf{Fixed ensemble design.} The ensemble was selected before tuning and was deliberately not revised afterwards. This avoids test-set snooping, but it means Vote-XLCL may not be the best possible ensemble after tuning.
-\item \textbf{Three years of data.} Only one year (2025) is used for testing. More years would allow stronger conclusions.
+\item \textbf{Three years of data.} Only one year (2025) is used for testing, so the results may reflect the particular weather of that year. The five seeds measure the randomness of the training, not the variation between years.
 \end{itemize}
 
 %================ CHAPTER 7 ================
@@ -698,10 +1175,29 @@ A national next-day warning system could run this model every evening for all 64
 \section{Conclusion}
 This thesis developed a leakage-free framework for predicting the next day's AQI category in all 64 districts of Bangladesh. The data were 70{,}144 district-days from 2023 to 2025. The models were tested on a full unseen year, at two label scales and with and without class balancing, over five random seeds. The proposed Vote-XLCL soft-voting ensemble was the only model that ranked in the top two in all 20 runs. It reached 0.939 accuracy and 0.986 AUC on the binary task and 0.844 accuracy and 0.977 AUC on the five-class task. It beat the persistence baseline by 4--10 accuracy points, and was matched, but not consistently beaten, by a tuned XGBoost on the five-class task. SMOTE raised the detection of Very Unhealthy days from 29.8\% to 81.3\%. SHAP analysis showed that the model relies on physically plausible drivers, and the spatial analysis revealed a strong north-west to south-east pollution gradient. The stacking design transferred from medical diagnosis did not transfer well. This is a useful caution for re-using ensemble designs across domains.
 
+Two findings go beyond the comparison of models. Without class balancing, the most accurate ensemble detected fewer very unhealthy days than the naive forecast (29.8\% against 61.8\%). Overall accuracy is therefore not a sufficient basis for choosing a model for health warnings. The data analysis also showed that the source data changed on 12 November 2024, on the day of an upgrade of the CAMS model, and that 17 of the 64 districts share their pollution values with a neighbour. Neither property is visible in the usual checks for missing values and duplicate rows.
+
+\section{Recommendations}
+For researchers working on air-quality prediction:
+\begin{itemize}
+\item Report a persistence baseline next to every model, and the results for each class next to the overall accuracy.
+\item State explicitly at what time each input becomes available, and split the data by time.
+\item Check model-derived data for shared grid cells and for changes of the model version.
+\end{itemize}
+For authorities and developers of warning services:
+\begin{itemize}
+\item Train for the rare severe days on purpose, by balancing or by a lower threshold, and accept some additional false alarms.
+\item Extend regular ground monitoring in the north-west, where the data indicate the most frequent unhealthy days and where they should be verified.
+\item Pay particular attention to March and to October--November, when conditions change quickly and the assumption that tomorrow will be like today is least reliable.
+\end{itemize}
+
 \section{Future Work}
 \begin{itemize}
 \item \textbf{Spatial models:} graph neural networks or spatial features that share information between neighbouring districts.
 \item \textbf{Longer horizons:} predicting 2--7 days ahead, using weather forecasts as inputs.
+\item \textbf{Handling the data break:} training on data from after November 2024, correcting the older \PM{10} values, or testing models without \PM{10}, with a new and unseen test period.
+\item \textbf{Probability forecasts:} checking and correcting the calibration, and choosing thresholds from the costs of false alarms and missed days.
+\item \textbf{Ordinal methods:} models that use the order of the classes, since nearly all errors are between neighbours.
 \item \textbf{Ground truth:} validating against and combining with ground-monitor data from the Department of Environment.
 \item \textbf{More inputs:} satellite aerosol optical depth, humidity, boundary-layer height, fire counts and brick-kiln locations.
 \item \textbf{Deep sequence models:} LSTM or temporal fusion transformers, compared fairly under the same leakage-free protocol.
@@ -720,10 +1216,27 @@ This thesis developed a leakage-free framework for predicting the next day's AQI
 \bibitem{tirink2025} S. T{\i}r{\i}nk, ``Machine learning-based forecasting of air quality index under long-term environmental patterns: A comparative approach with XGBoost, LightGBM, and SVM,'' \emph{PLOS ONE}, vol. 20, no. 10, p. e0334252, 2025, doi: 10.1371/journal.pone.0334252.
 \bibitem{xu2025} Z. Xu, H. Zhang, A. Zhai, C. Kong, and J. Zhang, ``Stacking ensemble learning and SHAP-based insights for urban air quality forecasting: Evidence from Shenyang and global implications,'' \emph{Atmosphere}, vol. 16, no. 7, p. 776, 2025, doi: 10.3390/atmos16070776.
 \bibitem{paul2025} S. P. Paul, A. D. Purkayastha, K. Fatema, S. Akter, M. Hasan, and M. D. Hossain, ``Towards efficient and scalable ensemble machine learning models for lung cancer diagnosis,'' in \emph{Proc. Int. Conf. Electrical, Computer and Communication Engineering (ECCE)}, Chattogram, Bangladesh, 2025.
-\bibitem{dhakaaqi2026} ``Dhaka-AQI-Forecasting: next-day AQI forecasting and meteorological feature ablation in Dhaka, Bangladesh (2023--2025),'' software, v1.0.0, Zenodo, doi: 10.5281/zenodo.25134096. % TODO: verify authors/year
+\bibitem{dhakaaqi2026} putriikrima2 (GitHub user name; author's full name not given in the record), ``Dhaka-AQI-Forecasting: Dhaka AQI Forecasting -- Research Code and Dataset,'' software, v1.0.0, Zenodo, 2026, doi: 10.5281/zenodo.25134096.
 \bibitem{karim2026} R. Karim, ``Bangladesh 64 Districts Daily Climate and Air Quality (AQI) Dataset (2023--2025),'' Mendeley Data, V1, 2026, doi: 10.17632/rd5cdx9shp.1.
 \bibitem{openmeteo} Open-Meteo, ``Air Quality API,'' [Online]. Available: \url{https://open-meteo.com/en/docs/air-quality-api}
 \bibitem{inness2019} A. Inness \emph{et al.}, ``The CAMS reanalysis of atmospheric composition,'' \emph{Atmospheric Chemistry and Physics}, vol. 19, pp. 3515--3556, 2019.
+\bibitem{epafact2024} U.S. Environmental Protection Agency, ``Final updates to the Air Quality Index (AQI) for particulate matter: Fact sheet and common questions,'' Feb. 2024. [Online]. Available: \url{https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf}
+\bibitem{cams49r1} ECMWF, ``CAMS Model CY49R1 successfully upgraded on 12 November 2024,'' ECMWF Support Forum, 2024. [Online]. Available: \url{https://forum.ecmwf.int/t/cams-model-cy49r1-successfully-upgraded-on-12-november-2024/7622}
+\bibitem{remy2024} S. R\'emy, S. Metzger, V. Huijnen, J. E. Williams, and J. Flemming, ``An improved representation of aerosol in the ECMWF IFS-COMPO 49R1 through the integration of EQSAM4Climv12 -- a first attempt at simulating aerosol acidity,'' \emph{Geoscientific Model Development}, vol. 17, no. 21, pp. 7539--7567, 2024, doi: 10.5194/gmd-17-7539-2024.
+\bibitem{sarwar2023} G. Sarwar, C. Hogrefe, B. H. Henderson, K. Foley, R. Mathur, B. Murphy, and S. Ahmed, ``Characterizing variations in ambient PM$_{2.5}$ concentrations at the U.S. Embassy in Dhaka, Bangladesh using observations and the CMAQ modeling system,'' \emph{Atmospheric Environment}, vol. 296, p. 119587, 2023, doi: 10.1016/j.atmosenv.2023.119587.
+\bibitem{hossain2025} M. M. Hossain, M. T. Islam, S. K. Sikder, S. L. Hemstock, M. A. Islam, M. H. Faruquee, and M. Z. Hossain, ``The urban environment in South Asia: studying the ambient air quality in a mid-sized city in Bangladesh,'' \emph{Frontiers in Sustainable Cities}, vol. 7, p. 1497768, 2025, doi: 10.3389/frsc.2025.1497768.
+\bibitem{nayeem2025} A. A. Nayeem and M. Islam, ``Effects of fine particulate matter air pollution on cardiovascular mortality in Dhaka, Bangladesh, from 2020 to 2024,'' \emph{Journal of Epidemiology and Population Health}, vol. 73, no. 6, p. 203151, 2025, doi: 10.1016/j.jeph.2025.203151.
+\bibitem{islamar2023} A. R. M. T. Islam \emph{et al.}, ``Estimating ground-level PM$_{2.5}$ using subset regression model and machine learning algorithms in Asian megacity, Dhaka, Bangladesh,'' \emph{Air Quality, Atmosphere \& Health}, vol. 16, no. 6, pp. 1117--1139, 2023, doi: 10.1007/s11869-023-01329-w.
+\bibitem{rahman2023} R. R. Rahman and A. Kabir, ``Spatiotemporal analysis and forecasting of air quality in the greater Dhaka region and assessment of a novel particulate matter filtration unit,'' \emph{Environmental Monitoring and Assessment}, vol. 195, no. 7, p. 824, 2023, doi: 10.1007/s10661-023-11370-y.
+\bibitem{nobin2026} P. R. Nobin, ``Explainable spatiotemporal Graph Neural Networks: Multi-City PM2.5 forecasting in Bangladesh with geographic graph topology validation,'' \emph{PLOS ONE}, vol. 21, no. 10, p. e0351928, 2026, doi: 10.1371/journal.pone.0351928.
+\bibitem{moniruzzaman2026} M. Moniruzzaman, ``Explainable geospatial AI reveals associations between ambient air quality and thermal predictors of child respiratory disease in Bangladesh,'' \emph{GeoHealth}, vol. 10, no. 11, p. e2026GH002051, 2026, doi: 10.1029/2026GH002051.
+\bibitem{kumar2023} K. Kumar and B. P. Pande, ``Air pollution prediction with machine learning: a case study of Indian cities,'' \emph{International Journal of Environmental Science and Technology}, vol. 20, no. 5, pp. 5333--5348, 2023, doi: 10.1007/s13762-022-04241-5.
+\bibitem{saminathan2023} S. Saminathan and C. Malathy, ``Ensemble-based classification approach for PM2.5 concentration forecasting using meteorological data,'' \emph{Frontiers in Big Data}, vol. 6, p. 1175259, 2023, doi: 10.3389/fdata.2023.1175259.
+\bibitem{farid2026} U. Farid and F. Mustafa, ``Short-horizon forecasting of CAMS-derived PM2.5 and PM10 across ten Pakistani cities: a leakage-free benchmarking and explainability study,'' \emph{Journal of Environmental Science and Health, Part A}, pp. 1--13, 2026, doi: 10.1080/10934529.2026.2764713.
+\bibitem{kaufman2012} S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' \emph{ACM Trans. Knowl. Discov. Data}, vol. 6, no. 4, pp. 1--21, 2012, doi: 10.1145/2382577.2382579.
+\bibitem{kapoor2023} S. Kapoor and A. Narayanan, ``Leakage and the reproducibility crisis in machine-learning-based science,'' \emph{Patterns}, vol. 4, no. 9, p. 100804, 2023, doi: 10.1016/j.patter.2023.100804.
+\bibitem{roberts2017} D. R. Roberts \emph{et al.}, ``Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure,'' \emph{Ecography}, vol. 40, no. 8, pp. 913--929, 2017, doi: 10.1111/ecog.02881.
+\bibitem{chicco2020} D. Chicco and G. Jurman, ``The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation,'' \emph{BMC Genomics}, vol. 21, no. 1, p. 6, 2020, doi: 10.1186/s12864-019-6413-7.
 \bibitem{chawla2002} N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, ``SMOTE: Synthetic minority over-sampling technique,'' \emph{J. Artif. Intell. Res.}, vol. 16, pp. 321--357, 2002.
 \bibitem{he2009} H. He and E. A. Garcia, ``Learning from imbalanced data,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol. 21, no. 9, pp. 1263--1284, 2009.
 \bibitem{pedregosa2011} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
@@ -768,6 +1281,156 @@ Model & Acc & F1 & MF1 & MCC & CK & AUC & Sig. \\ \midrule
 \seedtable{binary_smote}{Binary task, SMOTE training (five seeds).}
 \seedtable{multi_imbalanced}{Five-class task, imbalanced training (five seeds).}
 \seedtable{multi_smote}{Five-class task, SMOTE training (five seeds).}
+
+\chapter{Results of the Individual Runs}\label{app:runs}
+Tables~\ref{tab:runbin} and~\ref{tab:runmulti} list every run of the three best models. The $p$-value is that of the McNemar test against Vote-XLCL in the same run.
+
+\begin{table}[htbp]\centering\footnotesize\caption{Binary task: individual runs of the three best models.}\label{tab:runbin}
+\begin{tabular}{llrccccr}
+\toprule
+Training & Model & Seed & Acc & MF1 & MCC & AUC & $p$ \\ \midrule
+\tabin{per_seed_binary}
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]\centering\footnotesize\caption{Five-class task: individual runs of the three best models.}\label{tab:runmulti}
+\begin{tabular}{llrccccr}
+\toprule
+Training & Model & Seed & Acc & MF1 & MCC & AUC & $p$ \\ \midrule
+\tabin{per_seed_multi}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{District Profiles}\label{app:districts}
+The table lists all 64 districts, sorted by the share of days with AQI\,$>$\,150 in 2023--2025. Coordinates are those given in the dataset. ``Winter'' is the share of such days in December--February. Districts with identical pollution values share a CAMS grid cell (Table~\ref{tab:shared}).
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{rlrrrrrrrrr}
+\caption{Profile of each district (means over 2023--2025; \PM{} in $\mu$g/m$^3$, rain in mm per year).}\label{tab:districts}\\
+\toprule
+ & District & Lat. & Lon. & \PM{2.5} & \PM{10} & AQI & Max.\ & AQI\,$>$\,150 & Winter & Rain \\
+ & & ($^\circ$N) & ($^\circ$E) & & & mean & AQI & (\%) & (\%) & \\ \midrule
+\endfirsthead
+\toprule
+ & District & Lat. & Lon. & \PM{2.5} & \PM{10} & AQI & Max.\ & AQI\,$>$\,150 & Winter & Rain \\ \midrule
+\endhead
+\tabin{districts}
+\bottomrule
+\end{longtable}}
+
+\chapter{Feature Definitions}\label{app:features}
+Table~\ref{tab:featdef} defines the 27 input features with the names used in the code. All refer to one district. Day $t$ is the day on which the forecast is issued, and the target is the AQI category of day $t+1$.
+
+\begin{table}[htbp]\centering\small\caption{Definition of the 27 features.}\label{tab:featdef}
+\begin{tabular}{ll}
+\toprule
+Name in the code & Definition \\ \midrule
+\texttt{PM2.5} & \PM{2.5} on day $t$ ($\mu$g/m$^3$) \\
+\texttt{PM10} & \PM{10} on day $t$ ($\mu$g/m$^3$) \\
+\texttt{AQI\_Level} & US AQI on day $t$ \\
+\texttt{PM2.5\_lag1} & \PM{2.5} on day $t-1$ \\
+\texttt{PM2.5\_lag2} & \PM{2.5} on day $t-2$ \\
+\texttt{PM2.5\_roll3} & Mean \PM{2.5} over days $t-2$ to $t$ \\
+\texttt{PM2.5\_roll7} & Mean \PM{2.5} over days $t-6$ to $t$ \\
+\texttt{PM10\_lag1} & \PM{10} on day $t-1$ \\
+\texttt{PM10\_lag2} & \PM{10} on day $t-2$ \\
+\texttt{PM10\_roll3} & Mean \PM{10} over days $t-2$ to $t$ \\
+\texttt{PM10\_roll7} & Mean \PM{10} over days $t-6$ to $t$ \\
+\texttt{AQI\_Level\_lag1} & AQI on day $t-1$ \\
+\texttt{AQI\_Level\_lag2} & AQI on day $t-2$ \\
+\texttt{AQI\_Level\_roll3} & Mean AQI over days $t-2$ to $t$ \\
+\texttt{AQI\_Level\_roll7} & Mean AQI over days $t-6$ to $t$ \\
+\texttt{Avg\_Temperature\_C} & Mean temperature on day $t$ ($^\circ$C) \\
+\texttt{Rainfall\_mm} & Total rainfall on day $t$ (mm) \\
+\texttt{Max\_Wind\_Speed\_kmh} & Maximum wind speed on day $t$ (km/h) \\
+\texttt{Avg\_Temperature\_C\_lag1} & Mean temperature on day $t-1$ \\
+\texttt{Rainfall\_mm\_lag1} & Total rainfall on day $t-1$ \\
+\texttt{Max\_Wind\_Speed\_kmh\_lag1} & Maximum wind speed on day $t-1$ \\
+\texttt{Rain\_roll3} & Rainfall sum over days $t-2$ to $t$ (mm) \\
+\texttt{month\_sin, month\_cos} & $\sin$ and $\cos$ of $2\pi m/12$ for the month $m$ of day $t$ (two features) \\
+\texttt{dow} & Day of the week of day $t$ (0 = Monday) \\
+\texttt{Latitude, Longitude} & Coordinates of the district (two features) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Core Code}\label{app:code}
+The listings show the parts of \texttt{aqi\_pipeline.py} and \texttt{test\_pipeline.py} on which the validity of the evaluation depends. The complete code is in the repository.
+
+\section{Features, Target, Split and Baseline}
+\begin{lstlisting}
+def make_features(df):
+    """Features use only information available at day t; target is AQI at day t+1."""
+    g = df.groupby("District", group_keys=False)
+    f = df.copy()
+    for col in ["PM2.5", "PM10", "AQI_Level"]:
+        for lag in (1, 2):
+            f[f"{col}_lag{lag}"] = g[col].shift(lag)
+        f[f"{col}_roll3"] = g[col].transform(lambda s: s.rolling(3).mean())
+        f[f"{col}_roll7"] = g[col].transform(lambda s: s.rolling(7).mean())
+    for col in ["Avg_Temperature_C", "Rainfall_mm", "Max_Wind_Speed_kmh"]:
+        f[f"{col}_lag1"] = g[col].shift(1)
+    f["Rain_roll3"] = g["Rainfall_mm"].transform(lambda s: s.rolling(3).sum())
+    m = f["Date"].dt.month
+    f["month_sin"], f["month_cos"] = np.sin(2 * np.pi * m / 12), np.cos(2 * np.pi * m / 12)
+    f["dow"] = f["Date"].dt.dayofweek
+    f["target_aqi"] = g["AQI_Level"].shift(-1)
+    f["target_date"] = g["Date"].shift(-1)
+    f = f.dropna().reset_index(drop=True)
+    f["y_multi"] = pd.cut(f["target_aqi"], MULTI_BINS, labels=False).astype(int)
+    f["y_bin"] = (f["target_aqi"] > 150).astype(int)
+    feats = [c for c in f.columns if c not in
+             ("Date", "District", "target_aqi", "target_date", "y_multi", "y_bin")]
+    return f, feats
+
+
+def split(f, feats, ycol, test_year=2025):
+    """Chronological split: train on 2023-2024, test on 2025 (no look-ahead)."""
+    tr = f["target_date"].dt.year < test_year
+    return f.loc[tr, feats].values, f.loc[~tr, feats].values, f.loc[tr, ycol].values, f.loc[~tr, ycol].values
+
+
+def persistence(f, task, test_year=2025):
+    """Naive baseline: tomorrow's category = today's category (no training)."""
+    today = f.loc[f["target_date"].dt.year >= test_year, "AQI_Level"]
+    return (today > 150).astype(int).values if task == "binary" else pd.cut(today, MULTI_BINS, labels=False).astype(int).values
+\end{lstlisting}
+
+\section{Scaling and Balancing on the Training Data}
+\begin{lstlisting}
+def run(task, f, feats, balanced, quick, params=None):
+    ycol, labels = ("y_bin", BIN_LABELS) if task == "binary" else ("y_multi", MULTI_LABELS)
+    n = len(labels)
+    Xtr, Xte, ytr, yte = split(f, feats, ycol)
+    sc = StandardScaler().fit(Xtr); Xtr, Xte = sc.transform(Xtr), sc.transform(Xte)
+    if balanced:  # SMOTE on the training fold only; test set keeps the real distribution
+        Xtr, ytr = SMOTE(random_state=SEED).fit_resample(Xtr, ytr)
+    ...
+\end{lstlisting}
+
+\section{Definition of the Proposed Ensemble}
+\begin{lstlisting}
+        PROPOSED: VotingClassifier(
+            [("xgb", xgb()), ("lgbm", lgbm()), ("cat", cat()), ("lr", lr())], voting="soft"),
+\end{lstlisting}
+
+\section{Automated Leakage Test}
+\begin{lstlisting}
+def test_no_leakage():
+    f, feats = make_features(load())
+    # target must never be a feature, and no same-row future info
+    assert not {"target_aqi", "y_multi", "y_bin", "target_date"} & set(feats)
+    # target at day t equals the AQI recorded on day t+1 for the same district
+    d = f[f.District == "Dhaka"].iloc[10]
+    nxt = f[(f.District == "Dhaka") & (f.Date == d.target_date)].iloc[0]
+    assert d.target_aqi == nxt.AQI_Level
+    # chronological split: every train target precedes every test target
+    tr = f.target_date.dt.year < 2025
+    assert f.loc[tr, "target_date"].max() < f.loc[~tr, "target_date"].min()
+    Xtr, Xte, ytr, yte = split(f, feats, "y_multi")
+    assert len(Xtr) + len(Xte) == len(f) and set(np.unique(ytr)) == set(range(5))
+\end{lstlisting}
 
 \chapter{Reproducibility}
 All code, data and results are available at \url{https://github.com/pshawon/aqi-bd}. The main files are:
