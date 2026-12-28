@@ -567,14 +567,14 @@ The analysis provides five facts that influence the rest of the text. Pollution 
 \chapter{Methodology}\label{ch:method}
 
 \section{Overview}
-Figure~\ref{fig:pipeline} summarises the methodology. The daily records are cleaned, and lagged features are computed within each district. Each row is labelled with the \emph{next} day's AQI category. The data are split by time, standardised and, in the balanced setting, oversampled with SMOTE on the training portion only. LightGBM and XGBoost are tuned on 2023--2024. Fourteen models and a persistence baseline are then evaluated on 2025, five times with different random seeds.
+Figure~\ref{fig:pipeline} summarises the methodology. The daily records are cleaned, and lagged features are calculated in each district. The succeeding day's AQI category is given to each row. The data are divided into two sets: training and test, and then processed using SMOTE for oversampling the training set only in the balanced setting. LightGBM and XGBoost are tuned on 2023 – 2024. Then 2025 models and 5 runs with different random seeds are evaluated for 4 models and a persistence baseline.Finally 2025 models and 5 runs with different random seeds are evaluated for four models and a persistence baseline.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=\textwidth]{fig1_pipeline.png}
 \caption{Overview of the methodology.}\label{fig:pipeline}
 \end{figure}
 
-The methodology follows four principles. Information from the future is never used. All decisions are made on data from before 2025. Every model sees the same features, the same split and the same test samples. Results that do not favour the proposed model are reported in the same way as those that do. Table~\ref{tab:leakcontrols} shows how these principles address the four routes of leakage described in Chapter~\ref{ch:lit}.
+The methodology is based upon four principles. No information from the future is used. Data prior to 2025 is used to make all decisions. All models feature the same functions, the same partition and the same test samples. Results are reported in the same manner for results that do not agree favorably with the proposed model. Table~\ref{tab:leakcontrols} provides a summary of how these principles tackle the four routes of leakage listed in Chapter~\ref{ch:lit}.
 
 \begin{table}[htbp]
 \centering\small\caption{Controls against data leakage.}\label{tab:leakcontrols}
@@ -599,18 +599,18 @@ For district $d$ and day $t$, the target is derived from AQI$_{d,t+1}$:
 The last day of each district has no next day and is dropped.
 
 \section{Feature Engineering}
-All 27 features use only information available up to day $t$ (Table~\ref{tab:features}). Lags and rolling statistics are computed separately within each district, so information never leaks between districts. The first days of each district, which lack a complete 7-day history, are removed. This leaves 69{,}696 samples.
+All 27 features use only information available up to day $t$ (Table~\ref{tab:features}). Statistics and lags are calculated independently for each district, meaning there is no information "leaked" between districts. Days without a full 7 day history are removed from the first days of each district. This leaves 69{,}696 samples.
 
 The groups were chosen for the following reasons:
 \begin{itemize}
-\item \textbf{Current pollution} is the strongest single source of information, as the autocorrelation in Section~\ref{sec:acf} shows. All three quantities are kept because \PM{2.5} and \PM{10} carry different information about combustion particles and dust, and because the AQI is the scale on which the target is defined.
+\item \textbf{Current pollution} The most important source of information by itself is \textbf{current pollution} as indicated by the autocorrelation in Section~\ref{sec:acf}. All three quantities are maintained due to the fact that \PM{2.5} and \PM{10} provide different information regarding the combustion particles and dust and that the target is defined on an AQI scale.
 \item \textbf{Lags} give the direction of the recent change. An AQI of 145 that follows 120 means something different from 145 that follows 170.
-\item \textbf{Rolling means} describe the background level and reduce the influence of single unusual days. The 3-day mean covers the memory of the anomalies, and the 7-day mean follows the slower seasonal change.
-\item \textbf{Weather} on the current day represents dispersion by wind and removal by rain. The 3-day rainfall sum also separates a single shower from a rainy period, during which the ground stays wet and releases less dust.
-\item \textbf{Season} is encoded as a point on a circle, so that December and January are neighbours. With the month as a plain number they would be the two most distant values. The day of the week allows for weekly patterns in traffic and industry.
-\item \textbf{Location} lets one national model learn regional differences. Coordinates were preferred to 64 indicator variables, because neighbouring districts then have similar inputs.
+\item \textbf{Rolling means} describe the background level and minimize the effect of one unusual day. The 3-day mean represents the memory of the anomalies while the 7-day mean represents the slower seasonal change.
+\item \textbf{Weather} for the day refers to dispersion through the wind and removal due to rain. The 3-day rainfall sum also distinguishes a shower from a rainy period, with a rainy period being a period where the ground remains wet, and is able to release less dust.
+\item \textbf{Season} is coded as a point on a circle with December and January next to each other. If the month were a number they would be the two furthest. There are patterns in traffic and industry that can be identified on a weekly basis depending on the day of the week.
+\item \textbf{Location} property enables one national model to learn about regional differences. Those 64 indicator variables were preferred over the coordinates as neighbouring districts then have similar inputs.
 \end{itemize}
-Tomorrow's weather is not used. A real system could add a weather forecast, but the dataset contains only recorded values. Using the recorded weather of day $t+1$ as if it were a forecast would introduce information that is not available at the time of prediction. Appendix~\ref{app:features} defines every feature.
+Weather forecast from tomorrow is not used. A real system would include a weather forecast; however, this data set only includes recorded weather values. If we use the recorded weather of day $t+1$ as a forecast, we would also be adding information not available at the time of forecasting. All of the features are defined in Appendix~\ref{app:features}.
 
 \begin{table}[htbp]
 \centering\caption{The 27 input features (all known on day $t$).}\label{tab:features}
@@ -631,13 +631,12 @@ Location & Latitude, longitude & 2 \\
 \end{table}
 
 \section{Chronological Split}
-All samples whose target date falls in 2023--2024 form the training set (46{,}336 samples), and all samples with a 2025 target form the test set (23{,}360 samples). This mirrors real use: a model is built on the past and used on the future. An automated test checks that every training target precedes every test target, and that each target equals the next day's recorded AQI. Figure~\ref{fig:split} shows the two stages. In the first, models trained on 2023 are compared on 2024 to choose the ensemble and the hyperparameters. In the second, the chosen configurations are trained again on both years and evaluated once on 2025.
+The training set consisted of all samples with a target date of 2023--2024 (46{,}336 samples), and the test set comprised of all samples with a target date of 2025 (23{,}360 samples). As in actual use, a model is constructed from the past and applied to the future. Automated test verifies that all training targets come before all test targets and that each target is the same as the current day's recorded AQI. The two stages are illustrated in figure~\ref{fig:split}. In the first one, the models are trained on 2023 and compared using it to select the ensemble and hyperparameters in 2024. The selected configurations are trained during the second, and tested on 2025 once after the second.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.9\textwidth]{split_timeline.png}
 \caption{Use of the three years in the design stage and in the final evaluation.}\label{fig:split}
 \end{figure}
-
 
 
 \section{Standardisation}
@@ -648,7 +647,7 @@ In the balanced setting, SMOTE~\cite{chawla2002} creates synthetic samples for e
 \begin{equation}
 \mathbf{x}_{new}=\mathbf{x}_i+\lambda\,(\mathbf{x}_{nn}-\mathbf{x}_i),\qquad \lambda\sim U(0,1),
 \end{equation}
-where $\mathbf{x}_i$ is a minority sample and $\mathbf{x}_{nn}$ is one of its $k=5$ nearest minority neighbours. The test set is never resampled. Table~\ref{tab:classes} shows the class counts. The Very Unhealthy+ class grows from 164 to 15{,}131 samples. For every real sample there are then about 91 synthetic ones, all of them located on line segments between the same 164 points. This extreme ratio is a reason to examine precision as well as recall for this class. SMOTE is applied after standardisation, so that no feature dominates the search for neighbours because of its unit.
+where $\mathbf{x}_i$ is a minority sample and $\mathbf{x}_{nn}$ is one of its $k=5$ nearest minority neighbours. Resampling is not done for the test set. Table~\ref{tab:classes} lists the number of students in each class. The number of samples in the Very Unhealthy+ class increases from 164 to 15{,}131.The number of samples in class Very Unhealthy+ increases from 164 to 15{,}131. There are then approximately 91 synthetic samples of each real sample, all of them on line segments between the same 164 points. This extreme ratio is an instance of why it is important to study precision as well as recall for this class. The standardisation is done before the application of SMOTE, thereby preventing any feature from being the most dominant feature in the search of neighbours as a result of the unit.
 
 \begin{table}[htbp]
 \centering\caption{Class distribution (district-days) of the training and test sets.}\label{tab:classes}
@@ -676,25 +675,25 @@ Very Unhealthy+ & 164 (0.4\%) & 15{,}131 & 272 (1.2\%) \\
 \section{Machine Learning Algorithms}
 The following classifiers are implemented with scikit-learn~\cite{pedregosa2011} and their native libraries.
 
-\textbf{Logistic Regression (LR).} LR models the class probabilities with the softmax function, $P(y=c\,|\,\mathbf{x})=\exp(\mathbf{w}_c^\top\mathbf{x})/\sum_j\exp(\mathbf{w}_j^\top\mathbf{x})$, and is trained with L2 regularisation.
+\textbf{Logistic Regression (LR):} LR models the probabilities of the classes using the softmax function: $P(y=c\,|\,\mathbf{x})=\exp(\mathbf{w}_c^\top\mathbf{x})/\sum_j\exp(\mathbf{w}_j^\top\mathbf{x})$. LR is trained with L2 regularisation.
 
-\textbf{Decision Tree (DT).} DT recursively splits the feature space to reduce Gini impurity, $G=1-\sum_c p_c^2$. The depth is limited to 8 to prevent overfitting.
+\textbf{Decision Tree (DT)}: DT recursively divides the feature space to minimize the Gini coefficient, $G=1-\sum_c p_c^2$. The depth is limited to 8 to avoid overfitting.
 
-\textbf{Random Forest (RF)~\cite{breiman2001}.} RF averages many trees, each grown on a bootstrap sample with random feature subsets. This reduces variance.
+Random Forest (RF) ~\cite{breiman2001} takes several trees and averages them, created with a bootstrap sample and random sets of features. This reduces variance.
 
-\textbf{Gradient Boosting (GBC)~\cite{friedman2001}.} GBC adds shallow trees sequentially. Each tree fits the negative gradient of the loss with respect to the current model.
+\textbf{Gradient Boosting (GBC)~\cite{friedman2001}.} is a technique that sequentially builds shallow trees. The trees are arranged in a way that fits their loss along the negative gradient of the loss with respect to the current model.
 
-\textbf{XGBoost (XGB)~\cite{chen2016}.} XGB is regularised gradient boosting with second-order optimisation of the objective $\sum_i \ell(y_i,\hat y_i)+\sum_k\Omega(f_k)$, where $\Omega(f)=\gamma T+\tfrac12\lambda\lVert w\rVert^2$ penalises the number of leaves $T$ and the leaf weights $w$. Trees are grown level-wise.
+\textbf{XGBoost (XGB)~\cite{chen2016}.} is a regularised second-order optimised gradient boosting objective $\sum_i \ell(y_i,\hat y_i)+\sum_k\Omega(f_k)$, with $\Omega(f)=\gamma T+\tfrac12\lambda\lVert w\rVert^2$ penalising the number of leaves $T$ and the leaf weights $w$. Trees are grown level-wise.
 
-\textbf{LightGBM (LGBM)~\cite{ke2017}.} LGBM is histogram-based gradient boosting with \emph{leaf-wise} tree growth, which is fast and accurate on large tabular data.
+\textbf{LightGBM (LGBM)~\cite{ke2017}.} is a histogram-based fast and accurate gradient boosting algorithm for large tabular data, with the tree growth strategy of \emph{leaf-wise}.
 
-\textbf{CatBoost (CB)~\cite{prokhorenkova2018}.} CB is gradient boosting with \emph{ordered boosting} and symmetric trees, which reduce prediction shift and overfitting.
+\textbf{CatBoost (CB)~\cite{prokhorenkova2018}.} is a gradient boosting with ordering boosting and symmetric trees, which minimizes overfitting and changing predictions.
 
-\textbf{AdaBoost (ADB)~\cite{freund1997}.} ADB re-weights the training samples so that each new weak learner concentrates on the samples misclassified before.
+\textbf{AdaBoost (ADB)~\cite{freund1997}.}, the training samples are re-weighted and each new weak learner focuses on those samples that it failed to classify correctly in the previous iteration.
 
-\textbf{$k$-Nearest Neighbours (KNN)~\cite{cover1967}.} KNN predicts the class from the $k=5$ closest training samples, weighted by inverse distance.
+\textbf{$k$-Nearest Neighbours (KNN)~\cite{cover1967}}. KNN uses the inverse distance weighting approach to classify the class using $k=5$ nearest neighbours in the training set.
 
-\textbf{Gaussian Na\"ive Bayes (GNB).} GNB applies Bayes' theorem, assuming that the features are independent and Gaussian within each class.
+\textbf{Gaussian Na\"ive Bayes (GNB).} is based on the assumption that the features are independent and Gaussian in each class and applies Bayes' theorem.
 
 \textbf{Support Vector Machine (SVM)~\cite{cortes1995}.} A linear SVM finds the maximum-margin separating hyperplane. Because a kernel SVM scales quadratically with the number of samples, a linear SVM with sigmoid (Platt) probability calibration~\cite{platt1999} is used.
 
@@ -709,9 +708,9 @@ Vote-XLCL (Figure~\ref{fig:vote}) combines four complementary learners by soft v
 \begin{equation}
 \bar{\mathbf p}(\mathbf x)=\frac14\sum_{k\in\{\text{XGB},\text{LGBM},\text{CB},\text{LR}\}}\mathbf p_k(\mathbf x),\qquad \hat y=\arg\max_c\ \bar p_c(\mathbf x).
 \end{equation}
-The members were chosen from different positions between bias and variance. As Equation~\ref{eq:ensvar} shows, averaging pays only when the errors of the members differ. The three boosters grow trees in different ways (level-wise, leaf-wise and symmetric with ordered boosting), so they make partly different errors. LR adds a smooth, low-variance linear decision boundary. Soft voting has no meta-learner to fit, so unlike stacking it cannot overfit the combination step.
+The members were selected from a range of bias to variance. The error of averaging is only beneficial if the errors of the members are unequal, as in Equation~\ref{eq:ensvar}. The three boosters plant trees differently (level-wise, leaf-wise and symmetric with ordered boosting, respectively), which means they commit some different errors. LR incorporates linear boundary that is smooth and has low variance. There is no meta-learner to fit in soft voting, unlike stacking, where there is a combination step that can be overfitted.
 
-Averaging probabilities also uses more information than counting votes. Consider, as an illustration with invented numbers, a day on which the four members assign the probabilities 0.48, 0.47, 0.49 and 0.80 to ``Unhealthy'' in the binary task. A majority vote would give ``not Unhealthy'' by three to one. The mean probability is 0.56, and soft voting issues the warning, because three members are undecided and one is confident. The same mechanism can also work in the wrong direction if a member is confident and wrong, which is why poorly calibrated models are unsuitable as members.
+Counting votes involves less information than averaging probabilities. For example, if, in an imaginary experiment, the four members give the probabilities 0.48, 0.47, 0.49, and 0.80 for the binary task of the outcome ``Unhealthy'', then consider a day in which these numbers are the same. If there was a majority vote, then it would be 3 to 1 against Unhealthy. Three members are undecided whilst one member is confident in this case, the mean probability is 0.56, soft voting gives warning. This can also be reversed if a member is confident but incorrect, so the models must be properly calibrated to be used as members.
 
 The complete procedure is as follows:
 \begin{enumerate}
@@ -731,9 +730,9 @@ The weights are equal by design. Weights could be fitted on the validation year,
 \end{figure}
 
 \section{Model Selection Without the Test Set}
-To avoid tuning on the test set, the ensemble design was chosen \emph{before} any 2025 result was seen. Each candidate was trained on 2023 and evaluated on 2024 (Table~\ref{tab:selection}). Vote-XLCL was the best candidate for both tasks, and it was then fixed. After the 2025 results were known, the design was deliberately \emph{not} changed.
+The ensemble design was selected \emph{before} the result of any of the 2025 tests had been seen, to prevent tuning for the test set. The 2023 was used for training and 2024 for evaluation of each candidate (Table~\ref{tab:selection}). The best candidate for both tasks was Vote-XLCL, which was then patched. When the results of the 2025 were known, the design was purposely not altered.
 
-The table also shows how small the differences between the candidates are. On the five-class task, Vote-XLCL is 0.4 accuracy points ahead of the best single model. Adding LR to the three boosters raises the accuracy from 0.845 to 0.851, although LR alone (0.844) is no better than LGBM or XGB (0.847), which is what Equation~\ref{eq:ensvar} predicts for a member with different errors. Both stacking variants are below the best single booster. No candidate reaches a macro-F1 above 0.69 on the five-class task, because the 2024 validation year contains very few Very Unhealthy+ days (0.2\% of the targets).
+The table also demonstrates the differences between the candidates are minimal. The five-class task is 0.4 accuracy points ahead of the best single model, with Vote-XLCL. Despite the addition of LR to the three boosters, the final accuracy is 0.845, compared to 0.847, for LGBM and XGB, which Equation~\ref{eq:ensvar} suggests with different error. The two stacking options are also inferior to the best single booster. On the five-class task, no candidate produces a macro-F1 above 0.69, due to the fact that the 2024 validation year has very few Very Unhealthy+ days (0.2\% of the targets).
 
 \begin{table}[htbp]
 \centering\caption{Model selection on the 2024 validation year (trained on 2023; untuned settings).}\label{tab:selection}
@@ -756,9 +755,9 @@ Soft vote XGB+LGBM+CB & 0.845 & 0.675 & 0.943 & 0.931 \\
 \end{table}
 
 \section{Hyperparameter Tuning}
-LGBM and XGB, which are also members of both ensembles, were tuned separately for each task by random search~\cite{bergstra2012} with 30 iterations per model. Each configuration was trained on 2023 and scored by the MCC on 2024, so the 2025 test year played no part. Table~\ref{tab:space} gives the search space and Figure~\ref{fig:tuning} the search progress. XGB found its best configuration at iteration 4 for both tasks, which is why its tuned settings are the same for both. The other models use fixed settings (Table~\ref{tab:hp}).
+To separately tune the two ensembles, LGBM and XGB, each model was tuned via random search~\cite{bergstra2012} for 30 iterations. The 2025 test year did not contribute to the training of any configuration nor to the evaluation of any. Table~\ref{tab:space} lists the search space, and Figure~\ref{fig:tuning} the search progress. The tuned settings of XGB are the same for both these tasks because they seemed to have found their best configuration with iteration 4. The other models are fixed models (Table~\ref{tab:hp}).
 
-Table~\ref{tab:tunegain} compares the validation MCC before and after tuning. (The default settings were evaluated in the earlier selection run, with older library versions, so very small differences should not be over-interpreted.) The gain is small for the binary task (0.002--0.006) and larger for the five-class task (0.011--0.013). After tuning, the single XGB model (0.801) is better on the validation year than the untuned Vote-XLCL that had been selected (0.795). The comparison of the ensemble with tuned boosters is therefore open before the test, and Chapter~\ref{ch:results} shows that it stays close.
+Table~\ref{tab:tunegain} presents a comparison of the MCC values for the validation samples before and after tuning. Very small differences should not be over-interpreted (default settings were tested in the previous selection run, with the older versions of the library). The gain is small for the binary task (0.002--0.006) and larger for the five-class task (0.011--0.013). The single XGB model (0.801) performs better on the validation year than the untuned model that was selected, a Vote-XLCL (0.795). The comparison between the ensemble and tuned boosters is therefore open before the test and as far as this goes, the ensemble remains close in Chapter~\ref{ch:results}.
 
 \begin{table}[htbp]
 \centering\caption{Validation MCC on 2024: default settings, and minimum, median and maximum over the 30 random-search configurations.}\label{tab:tunegain}
@@ -773,7 +772,7 @@ Five-class & XGB & 0.788 & 0.777 & 0.789 & 0.801 \\
 \end{tabular}
 \end{table}
 
-The learning rate had the strongest effect among the searched parameters (Figure~\ref{fig:tunelr}). Its rank correlation with the validation MCC is negative in all four searches, from $-0.46$ (binary LGBM) to $-0.81$ (five-class XGB). A likely reason is that high learning rates fit the training year too closely and transfer less well to the following year. The fraction of features sampled per tree has the opposite effect (rank correlation 0.45 to 0.71). Here the explanation may be that the current \PM{2.5} is so important that trees which do not see it are weak.
+The learning rate was the most influential of the parameters searched (Figure~\ref{fig:tunelr}). In every four searches its rank correlation with the validation MCC is negative, ranging from $-0.46$ (binary LGBM) to $-0.81$ (five-class XGB). A possible explanation is that high learning rates work best when the training year is shorter and are less readily transferred to the next year. The parameters that control the fraction of features sampled per tree, have an opposite effect (rank correlation 0.45 – 0.71). Here, it could be that the current \PM{2.5} is so critical that trees that don't receive it are weak.
 
 \begin{table}[htbp]
 \centering\caption{Random-search space for LGBM and XGB.}\label{tab:space}
@@ -833,7 +832,7 @@ Let $TP$, $TN$, $FP$ and $FN$ be the true and false positives and negatives of a
 F_1&=\frac{2\,\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}}, &
 \text{FPR}&=\frac{FP}{FP+TN}. &&
 \end{align}
-For the multi-class task, precision, recall and F1 are averaged with class-size weights (P, R and F1, as in~\cite{paul2025}) and also without weights (macro-F1, MF1). Macro-F1 treats the rare Very Unhealthy+ class as equal to the others. The FPR is macro-averaged. The Matthews correlation coefficient~\cite{matthews1975} uses the whole confusion matrix and is robust to imbalance:
+Precision, recall and F1 are computed and averaged across classes with class-size weights (P, R and F1 as in~\cite{paul2025}) and also without class-size weights (macro-F1, MF1) in the multi-class task. Macro-F1 considers Very Unhealthy+ class to be on par with the rest of the classes. The FPR is macro-averaged. The Matthews correlation coefficient~\cite{matthews1975} is based on the entire confusion matrix and is robust to imbalance:
 \begin{equation}
 \text{MCC}=\frac{TP\cdot TN-FP\cdot FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}
 \end{equation}
@@ -845,14 +844,14 @@ For the multi-class task, precision, recall and F1 are averaged with class-size 
 \end{equation}
 For Cohen's kappa, the agreement expected by chance is $p_e=0.552$, which gives $\kappa=(0.939-0.552)/(1-0.552)=0.863$. A classifier that always predicted ``not Unhealthy'' would reach an accuracy of 0.665 on this test set, but an MCC and a $\kappa$ of zero. This is why the MCC, which is high only if the model performs well on both classes~\cite{chicco2020}, was used as the tuning criterion.
 
-\textbf{Reading the metrics together.} No single number is sufficient for this problem. Accuracy answers how often the forecast is right on an average day. Macro-F1 answers whether every category is handled well, including the rare one. The AUC describes the ranking of days by risk independently of the decision threshold, which matters if an authority wants to choose its own threshold. The FPR describes the burden of false alarms.
+\textbf{Reading the metrics together.} For this problem, no single number is enough - reading the metrics together. Accuracy answer is the number of days out of a given number of days that the forecast is correct. Macro-F1 provides an answer to the question of whether all categories were treated appropriately, including the uncommon category. If an authority decides to select its own threshold, the AUC will be used to rank the days according to their risks. The FPR is the statement of consequences of false alarms.
 
-\textbf{McNemar test.} To check whether two models differ beyond chance, the exact McNemar test~\cite{mcnemar1947,dietterich1998} compares their paired predictions on the same test samples. Let $b$ be the number of samples that the proposed model gets right and the other model gets wrong, and $c$ the reverse. Under the null hypothesis, $b\sim\text{Binomial}(b+c,\,0.5)$, and differences with $p<0.05$ are called significant.
+\textbf{McNemar test.} The paired predictions from the two models over the same test samples are compared using the exact McNemar test~\cite{mcnemar1947, dietterich1998} to see if they differ beyond chance. Suppose that $b$ is the number of samples that the proposed model is correct on, and the other model is incorrect on, and $c$ is the number that it is incorrect on, and the other model is correct on. If the null hypothesis is accepted, the difference could be a chance occurrence so $b\sim\text{Binomial}(b+c,\,0.5)$, and differences with $p<0.05$ are said to be significant.
 
-\textbf{Seeds.} Every experiment is repeated with five random seeds (96, 7, 42, 123 and 2025), which control SMOTE and the stochastic learners. GBC is an exception: its random state is fixed in the code, so its variation reflects only SMOTE. LR, KNN, GNB, ADB and SVM are deterministic or nearly so on a given training set. In the imbalanced setting these models have a standard deviation of zero, which says nothing about their robustness. The results are reported for the main run (seed 96) and as the mean$\pm$standard deviation over the five seeds.
+\textbf{Seeds.} Five random seeds (96, 7, 42, 123 and 2025) are used in every experiment, which control SMOTE and the stochastic learners. GBC is an exception: The random state is set in the code, so the difference in results is only due to SMOTE. All of the above classifiers LR, KNN, GNB, ADB and SVM are deterministic or almost deterministic for a given training set. These models have a standard deviation of zero in an unbalanced setting, but this does not tell us anything about their robustness. The results are presented for the main run (seed 96) and as the mean$\pm$standard deviation for the five seeds.
 
 \section{Implementation Environment}
-The pipeline is written in Python. The final experiments (tuning and five seeds) ran on Google Colab with scikit-learn 1.6.1, XGBoost 3.4.1, LightGBM 4.6.0, CatBoost 1.2.10, imbalanced-learn 0.14.2 and SHAP 0.54.1. Development and figures were done on an Apple MacBook Air (M2, 16\,GB). Automated tests check for leakage and verify the baseline. All code is available at \url{https://github.com/pshawon/aqi-bd}.
+The pipelines are coded in Python. The final experiments (tuning and 5 seeds) were performed in Google Colab, using the following packages: scikit-learn (1.6.1), XGBoost (3.4.1), LightGBM (4.6.0), CatBoost (1.2.10), imbalanced-learn (0.14.2), SHAP (0.54.1). Development and figures were done on an Apple MacBook Air (M2, 16\,GB). Automated tests are performed for leakage and to check the baseline. The code for all the above is available at \url{https://github.com/pshawon/aqi-bd}.
 
 %================ CHAPTER 5 ================
 \chapter{Results}\label{ch:results}
