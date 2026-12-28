@@ -355,7 +355,7 @@ AQI\_Level & index & Daily mean US AQI \\
 \end{tabular}
 \end{table}
 
-\section{Data Quality}
+\section{Data Quality}\label{sec:quality}
 The 64 files were merged into one table of 70{,}144 rows (64 districts $\times$ 1{,}096 days). No missing values in the data set and no duplicate rows. No imputation was necessary as the complete daily record for every district was available. Completeness does not guarantee quality, however. As the pollution values are model based, the following three properties were additionally investigated: the version of the AQI, the spatial resolution and the accordance to published measurements. A fourth, the change of the source model over time, is discussed in Section ~\ref{sec:break}.
 
 \subsection{Consistency of the AQI Values}
@@ -1020,7 +1020,7 @@ Model & Binary, imbal. & Binary, SMOTE & Five-class, imbal. & Five-class, SMOTE 
 \section{Robustness Across Seeds}\label{sec:robust}
 Table~\ref{tab:seeds} and Figure~\ref{fig:seeds} summarise the five seeds. The difference is very small with the accuracy standard deviation being at most 0.003 (small) for the rankings of the three algorithms – Vote-XLCL, XGB and LGBM. The only two models in the top two in all 20 runs (4 settings $\times$ 5 seeds) are Vote-XLCL. It has the highest mean AUC in all settings, with the exception of 9 settings where it ranks first. It performs on par or better than any model in the binary task, on average. Both tuned XGB and SMOTE outperform the other methods in the five-class task with an accuracy difference of 0.1--0.2 points, with only 2 out of 10 five-class runs having significant difference. The full five-seed tables are included in Appendix~\ref{app:seeds} and the individual runs of the three best models are in Appendix~\ref{app:runs}.
 
-Each model is shown to be ranked in each run in Figure~\ref{fig:ranks} and Table~\ref{tab:ranks}. There are three groups visible. Three of the top 20 positions go to Vote-XLCL, XGB and LGBM. CB, LR and RF make up a second group whose mean ranks range from 4.7 to 6.3. The others change their position significantly with the setting, linear SVM being #4-#6 on the binary task and #9-#13 on the 5-class task. Stack-LDXR's rank is 9-15.
+Each model is shown to be ranked in each run in Figure~\ref{fig:ranks} and Table~\ref{tab:ranks}. There are three groups visible. Three of the top 20 positions go to Vote-XLCL, XGB and LGBM. CB, LR and RF make up a second group whose mean ranks range from 4.7 to 6.3. The others change their position significantly with the setting, linear SVM being \#4-\#6 on the binary task and \#9-\#13 on the 5-class task. Stack-LDXR's rank is 9-15.
 
 \begin{table}[htbp]
 \centering\small\caption{Mean accuracy rank over five seeds (1 = best of 15), and number of runs (of 20) in which each model is in the top two or ranks first. Tied models share a rank.}\label{tab:ranks}
