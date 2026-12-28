@@ -856,7 +856,7 @@ The pipelines are coded in Python. The final experiments (tuning and 5 seeds) we
 %================ CHAPTER 5 ================
 \chapter{Results}\label{ch:results}
 
-This chapter reports the results on the unseen 2025 test year. Tables~\ref{tab:bi}--\ref{tab:ms} give all metrics for the main run (seed 96). Section~\ref{sec:robust} gives the averages over five seeds. Later sections examine the results by class, by month, by distance from the class boundaries and by computational cost. The best value in each column is shown in bold. An asterisk ($^\ast$) marks the proposed model.
+This chapter reports the results on the unseen 2025 test year. All metrics of the main run (seed 96) are listed in tables~\ref{tab:bi}--\ref{tab:ms}. Section~\ref{sec:robust} gives the averages over five seeds. Results are explored in later sections according to class, month, distance from class boundaries and computational cost. The maximum value in each column is highlighted. The proposed model is indicated with an asterisk ($^\ast$).
 
 \section{Binary Task: Unhealthy or Not}
 \textbf{Without balancing} (Table~\ref{tab:bi}), Vote-XLCL obtains accuracy 0.939, macro-F1 0.932, MCC 0.863 and AUC 0.986. This is the best or tied-best value in every column, and LGBM is tied with it throughout. The McNemar test shows that Vote-XLCL is significantly better than 13 of the 14 other models, including tuned XGB ($p=0.017$), but not LGBM ($p=0.96$). The persistence baseline reaches only 0.895 accuracy and 0.764 MCC. The learned models therefore add 4.4 accuracy points and 0.10 MCC beyond ``tomorrow equals today''.
@@ -900,7 +900,7 @@ Figure~\ref{fig:cmbin} shows the binary confusion matrices of Vote-XLCL, and Fig
 \end{figure}
 
 \section{Five-Class Task}
-The five-class task is harder, because the model must separate neighbouring categories whose AQI ranges are only 50 points wide. \textbf{Without balancing} (Table~\ref{tab:mi}), tuned XGB is the strongest single model, with accuracy 0.846 against 0.843 for Vote-XLCL. The difference is not significant ($p=0.052$). Vote-XLCL has the highest AUC (0.977) and is significantly better than the other 13 models, including LGBM ($p=0.009$). Its macro-F1 (0.759) is, however, lower than that of LR (0.805) and MLP (0.794). Without balancing, it rarely predicts the Very Unhealthy+ class.
+The five-class task is more challenging, as the model needs to distinguish between adjacent categories with only 50 points between their AQI ranges, and tuned XGB is the best single model with accuracy 0.846 compared to 0.843 for Vote-XLCL (Table~\ref{tab:mi}). The difference is not significant ($p=0.052$). The model with the highest AUC (0.977) is Vote-XLCL which is significantly better than the other 13 models, including LGBM ($p=0.009$). Its macro-F1 (0.759) is, however, lower than that of LR (0.805) and MLP (0.794). If not balanced, it fails to reliably predict in the Very Unhealthy+ class.
 
 \begin{table}[htbp]
 \centering\small\caption{Five-class task, imbalanced training (seed 96).}\label{tab:mi}
@@ -958,20 +958,20 @@ Class & P & R & F1 & P & R & F1 & P & R & F1 \\ \midrule
 \caption{Precision, recall and F1 by class for persistence and for Vote-XLCL with both training settings (2025, seed 96).}\label{fig:perclass}
 \end{figure}
 
-The Very Unhealthy+ class behaves differently, and this is one of the most important results of the study. Without SMOTE, Vote-XLCL finds only 81 of the 272 days, a recall of 29.8\%. Persistence, which needs no model at all, finds 168 of them (61.8\%). The more accurate forecast is thus the \emph{worse} one for the most dangerous days. With 164 training samples among 46{,}336, the model has learned that this class is almost never the best guess. When it does predict the class, it is usually right (precision 78.6\%).
+This is one of the most significant findings of the study, as the Very Unhealthy+ class has different behavior. When SMOTE is not used, Vote-XLCL is able to identify only 81 out of 272 days, recall 29.8\%. There are 168 (61.8\%) that persist without any model. The more desirable forecast is then the \emph{badder} forecast for the worst days. The model has seen 164 training samples of this class, out of a total of 46{,}336, which is very few. If it does predict the class, then it is usually correct (precision 78.6\%).
 
-With SMOTE, the recall rises to 81.3\%, well above persistence, and the precision falls to 61.0\%, about the same as persistence (61.8\%). The F1 of the class is 0.697, against 0.618 for persistence and 0.432 without balancing. Balancing is therefore not a refinement for this class. It is the condition under which the model is better than the naive forecast.
+Using SMOTE, the recall increases to 81.3\%, which is much better than the persistence result (75.3\%) and the precision slightly decreases to 61.0\%, compared to the persistence result (61.8\%). The class F1 is 0.697 compared to persistence (0.618) and no balancing (0.432). Balancing is not refinement for this class. The condition in which the model works better than the naive forecast.
 
 \subsection{Using the Five-Class Model as a Binary Alert}
-The five-class predictions can be reduced to the binary question by merging the classes above and below AQI\,150. The confusion matrices give an accuracy of 0.936 without SMOTE and 0.938 with SMOTE. The dedicated binary models reach 0.939 and 0.938. One five-class model can therefore serve both purposes with almost no loss, which would simplify an operational system.
+The classes above and below AQI\,150 can be combined to create the binary question for the 5-class predictions. The accuracy of the confusion matrices are 0.936 for the case of no SMOTE and 0.938 for the case of SMOTE. The dedicated binary models attain 0.939 and 0.938 respectively. It can therefore be thought that one five-class model can perform these functions with nearly no loss, simplifying an operational system.
 
 \section{Comparison with the Persistence Baseline}
-Persistence is a strong baseline because air quality changes slowly: today's category is the same as tomorrow's on 89.5\% of district-days for the binary task and 74.2\% for the five-class task. The learned models capture what persistence cannot. Rain or wind arriving after a polluted day, the start of the winter build-up and the end of an episode all change tomorrow's category. As a result, Vote-XLCL improves the MCC from 0.764 to 0.863 (binary) and from 0.643 to 0.783 (five-class). This answers RQ2: the models add real forecasting skill.
+Very good baseline: air quality changes slowly: today's category is the same as tomorrow's on 89.5 district-days for the binary task, and 74.2 district-days for the five-class task. The learned models have what persistiveness does not. Tomorrow's category is changed if there is rain or wind after a polluted day, or it is at the beginning of the winter build-up or at the end of an episode. As a result, Vote-XLCL improves the MCC from 0.764 to 0.863 (binary) and from 0.643 to 0.783 (five-class). This is a response to RQ2: the models introduce actual predictive ability.
 
 \subsection{When Persistence Fails}\label{sec:persist}
-Figure~\ref{fig:persist}(a) shows the accuracy of persistence for each month of 2025. In the binary task it is nearly perfect in the monsoon (99.5\% in August), since hardly any day comes near the threshold. It is weakest in March (75.4\%) and in October and November (81.7\% each), when the AQI crosses 150 repeatedly. In the five-class task the lowest value is reached in October (63.4\%). A national accuracy averaged over the year is therefore dominated by easy months, and the months in which a forecast is needed most are the transition months. By district, the five-class accuracy of persistence ranges from 67.9\% (Feni) to 80.3\% (Cox's Bazar).
+Figure~\ref{fig:persist}(a) shows the accuracy of persistence for each month of 2025. In the binary task it is almost perfect in the monsoon (99.5\% in August), as few days approach the threshold. It is the weakest in March (75.4\%) and October and November (81.7\% in both months) with AQI repeatedly exceeding 150. For the 5 class task the minimum is in October (63.4\%). Thus, the relationship of national averaged accuracy over the year is greatly influenced by the easy months and the transition months are the times when a forecast is most needed. When assessed by district, the proportion of five-class accuracy of persistence varies from 67.9\% (Feni) to 80.3\% (Cox's Bazar).
 
-Figure~\ref{fig:persist}(b) shows the second source of difficulty. If the next day's AQI lies within 5 points of a class boundary, persistence is right in only 57\% of cases, against 86\% when it is more than 20 points away. About 42\% of the 2025 targets lie within 10 points of a boundary. For these days, a small change of the AQI decides between ``correct'' and ``wrong'', although the health risk hardly differs. This sets a practical limit to the five-class accuracy of any model.
+The second difficulty is represented by the figure ~\ref{fig:persist}(b). When the next day's AQI is within 5 points of a class boundary, persistence is right only 57\% of the time, while it is within 20 points of a class boundary, only 86\% of the time. A total of approximately 42\% of the 2025 targets are within 10 points of a boundary. For these days, a small change of the AQI decides between ``correct'' and ``wrong'', although the health risk hardly differs. This places an achievable upper bound on the precision of any model, of five classes.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.95\textwidth]{persistence_diagnostics.png}
@@ -979,9 +979,9 @@ Figure~\ref{fig:persist}(b) shows the second source of difficulty. If the next d
 \end{figure}
 
 \subsection{Skill of All Models Relative to Persistence}
-Figure~\ref{fig:gain} shows the difference in MCC between every model and persistence, averaged over the five seeds. Vote-XLCL, XGB and LGBM gain about 0.10 on the binary task and 0.12--0.14 on the five-class task. Several models do not reach the baseline. GNB and KNN are worse than persistence in all four settings. Stack-LDXR falls below it on the binary task with SMOTE ($-0.033$), and the linear SVM does so on the five-class task with SMOTE. ADB is level with it on the five-class task without balancing.
+The difference in MCC between each of the models and persistence, averaged across the five seeds, is presented in Figure~\ref{fig:gain}. On the binary task, Vote-XLCL achieves approximately 0.10 and XGB and LGBM achieve approximately 0.12--0.14 on the five-class task. A number of models fail to attain the baseline. GNB and KNN are inferior to persistence in all four situation. It is outperformed by Stack-LDXR on the binary task with SMOTE ($-0.033$) and by the linear SVM on the five-class task with SMOTE. ADB is on level five without balancing on the five-class task.
 
-Two properties of the data probably explain the failures. GNB assumes that the features are independent within each class, but the lags and rolling means are strongly correlated, so it counts the same evidence many times. KNN gives equal weight to all 27 standardised features, and the few informative ones are diluted by the others. Without the baseline, an accuracy of 0.89 for KNN on the binary task would have looked respectable.
+It is likely that there are two properties of the data that account for the failures. GNB assumes that the features are independent per class, and that there is a strong correlation among the lags and rolling means, which is why evidence is counted multiple times. All 27 standardised features are weighted the same in KNN and the few that are informative are lost in the noise. If not for the baseline, a 0.89 accuracy for KNN on the binary task would have seemed quite good.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=1.0\textwidth]{mcc_gain.png}
@@ -990,7 +990,7 @@ Two properties of the data probably explain the failures. GNB assumes that the f
 
 
 \section{Effect of Data Balancing}
-Figure~\ref{fig:compare} compares the macro-F1 of every model before and after SMOTE. In the five-class task, SMOTE raises the macro-F1 of the boosting models (LGBM 0.702 to 0.792, CB 0.703 to 0.785, Vote-XLCL 0.759 to 0.801) and of ADB (0.460 to 0.675). It lowers the macro-F1 of LR, MLP, RF and Stack-LDXR. In the binary task, where the classes are only moderately imbalanced, the effect is small for most models.
+Before SMOTE, compared to the macro-F1 of all the models, the macro-F1 of the random forest model is higher and that of the XGBoost model is lower.The macro-F1 of the random forest model is higher and that of the XGBoost model is lower before SMOTE. In the five-class task, SMOTE raises the macro-F1 of the boosting models (LGBM 0.702 to 0.792, CB 0.703 to 0.785, Vote-XLCL 0.759 to 0.801) and of ADB (0.460 to 0.675). It reduces the macro-F1 of LR, MLP, RF and Stack-LDXR. For most models, the effect is small in the binary task, which involves a moderate degree of class imbalance.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=\textwidth]{fig_model_comparison.png}
@@ -1000,12 +1000,12 @@ Figure~\ref{fig:compare} compares the macro-F1 of every model before and after S
 The confusion matrices (Figure~\ref{fig:cmmulti}) show where the gain comes from. The recall of Very Unhealthy+ rises from 29.8\% (81/272) to 81.3\% (221/272). The cost is more false alarms: Unhealthy days predicted as Very Unhealthy+ rise from 22 to 141, and more Moderate days are labelled Good. For public-health warnings, missing a very unhealthy day is far more costly than an extra alert, so this trade-off is favourable (RQ3). 
 
 \subsection{Structure of the Errors}
-Nearly all errors fall between \emph{adjacent} categories. Of the 3{,}663 errors without SMOTE, only 2 skip a category, and of the 3{,}876 errors with SMOTE only 1 does. Persistence makes 6{,}018 errors, of which 55 skip a category. Only one or two Moderate days are predicted as Unhealthy, and no Good day is ever predicted as USG or worse. The model therefore respects the ordinal structure of the AQI scale, although the training treats the classes as unordered.
+Almost all mistakes are in the \emph{neighboring} categories. The percentage of errors without SMOTE is 0.02 (2 out of 3,663 errors) and with SMOTE is 0.02 (1 out of 3,876 errors). The total number of errors that persistence makes is 6{,}018, of which 55 errors are in a category that is skipped. No more than 1 or 2 Moderate days are predicted and no Good day will ever be predicted as USG or worse. The model thus accounts for the ordinal nature of AQI scale, but the training assumes that the classes are unordered.
 
-For a user, this means that a wrong forecast is wrong by one step. The direction of the step still matters. Without SMOTE, 737 USG days are predicted as Moderate and 713 Unhealthy days as USG, which are errors towards too little caution. With SMOTE these fall to 688 and 636. The opposite errors, USG days predicted as Unhealthy, rise only from 775 to 820. In the middle of the scale, SMOTE therefore moves the model slightly towards caution. At the clean end it moves in the other direction: Moderate days predicted as Good rise from 472 to 858. These are the main reason for the lower overall accuracy, and they concern days on which the health risk is low.
+To a user, the error of a forecast is one step if it is wrong. The direction of the step is still significant. If SMOTE is not used, 737 USG days would be predicted with errors towards not being cautious enough (Moderate and USG = 713), and 713 Unhealthy days would be predicted with errors towards being too cautious (Moderate and Unhealthy = 713). These are reduced to 688 and 636 with SMOTE. The other errors, those for USG days predicted as Unhealthy, only increase from 775 to 820. For this reason, SMOTE shifts the model somewhat towards the conservative side of the scale in the middle. But at the clean end it goes the other way: Moderate days – from 472 to 858. These are the sticking points in the overall accuracy and they are on days the health risk is low.
 
 \section{Statistical Significance}
-Table~\ref{tab:mcnemar} lists the McNemar $p$-values of Vote-XLCL against every other model in the main run. Vote-XLCL differs significantly from all classical models, from Stack-LDXR and from persistence in every setting. The only models it does not differ from significantly are LGBM in the binary task and XGB in the binary-SMOTE and both five-class settings.
+The results of the Vote-XLCL versus each of the other models in the main run are presented in Table~\ref{tab:mcnemar}. Unlike any classical models, Vote-XLCL is quite different, and is no different from persistence in all settings. It does not substantially differ from the only two models: LGBM on binary task and XGB on binary-SMOTE and both 5-class.
 
 \begin{table}[htbp]
 \centering\small\caption{McNemar $p$-values: Vote-XLCL against each model (seed 96). n.s.\ = not significant at 0.05.}\label{tab:mcnemar}
@@ -1018,9 +1018,9 @@ Model & Binary, imbal. & Binary, SMOTE & Five-class, imbal. & Five-class, SMOTE 
 \end{table}
 
 \section{Robustness Across Seeds}\label{sec:robust}
-Table~\ref{tab:seeds} and Figure~\ref{fig:seeds} summarise the five seeds. The variation is small (the accuracy standard deviation is at most 0.003 for Vote-XLCL, XGB and LGBM), so the rankings are stable. Vote-XLCL is the only model in the top two in all 20 runs (4 settings $\times$ 5 seeds). It ranks first in 9 of them and has the highest mean AUC in every setting. In the binary task it equals or exceeds every model on average. In the five-class task, tuned XGB is ahead by 0.1--0.2 accuracy points, and this difference is significant in only 2 of the 10 five-class runs, both with SMOTE. Appendix~\ref{app:seeds} gives the full five-seed tables, and Appendix~\ref{app:runs} lists the individual runs of the three best models.
+Table~\ref{tab:seeds} and Figure~\ref{fig:seeds} summarise the five seeds. The difference is very small with the accuracy standard deviation being at most 0.003 (small) for the rankings of the three algorithms – Vote-XLCL, XGB and LGBM. The only two models in the top two in all 20 runs (4 settings $\times$ 5 seeds) are Vote-XLCL. It has the highest mean AUC in all settings, with the exception of 9 settings where it ranks first. It performs on par or better than any model in the binary task, on average. Both tuned XGB and SMOTE outperform the other methods in the five-class task with an accuracy difference of 0.1--0.2 points, with only 2 out of 10 five-class runs having significant difference. The full five-seed tables are included in Appendix~\ref{app:seeds} and the individual runs of the three best models are in Appendix~\ref{app:runs}.
 
-Figure~\ref{fig:ranks} and Table~\ref{tab:ranks} show the rank of every model in every run. Three groups are visible. Vote-XLCL, XGB and LGBM occupy the first three places in all 20 runs. CB, LR and RF form a second group, with mean ranks between 4.7 and 6.3. The remaining models change their position strongly with the setting: the linear SVM is fourth to sixth on the binary task but ninth to thirteenth on the five-class task. The rank of Stack-LDXR lies between 9 and 15.
+Each model is shown to be ranked in each run in Figure~\ref{fig:ranks} and Table~\ref{tab:ranks}. There are three groups visible. Three of the top 20 positions go to Vote-XLCL, XGB and LGBM. CB, LR and RF make up a second group whose mean ranks range from 4.7 to 6.3. The others change their position significantly with the setting, linear SVM being #4-#6 on the binary task and #9-#13 on the 5-class task. Stack-LDXR's rank is 9-15.
 
 \begin{table}[htbp]
 \centering\small\caption{Mean accuracy rank over five seeds (1 = best of 15), and number of runs (of 20) in which each model is in the top two or ranks first. Tied models share a rank.}\label{tab:ranks}
@@ -1039,9 +1039,9 @@ Model & Imbal. & SMOTE & Imbal. & SMOTE & Overall & Top 2 & First \\ \midrule
 \caption{Accuracy rank of each model in each of the 20 runs (1 = best of 15; darker is better). Models are sorted by their mean rank.}\label{fig:ranks}
 \end{figure}
 
-The rank must be read together with the size of the differences. On the five-class task without SMOTE, the first three models lie within 0.5 accuracy points of each other. Being second instead of first is of no practical importance there, while the distance between the first group and the last places exceeds ten points.
+The rank should be taken in conjunction with the size of the differences. The first three models are within 0.5 accuracy points of each other on the 5-class task when using no SMOTE. It doesn't really matter in that race if he was second; there's a difference of more than 10 points between the first group and the last group.
 
-The stability also differs between models. MLP varies more than the boosters (standard deviation of the accuracy up to 0.011), as expected from a network with random initialisation and early stopping. The largest variation is that of ADB on the five-class task with SMOTE (0.039). A single run of such a model could have led to a wrong conclusion, which justifies the repetition over seeds.
+The stability varies depending on the model. The accuracy of the MLP is more variable than the boosters (standard deviation of accuracy up to 0.011) - as would be expected from a network with random initialisation and early stopping. The biggest difference is for ADB on the task of 5-class with SMOTE (0.039). A single run of such a model might have been done to a different conclusion, hence the need to repeat on seeds.
 
 \begin{table}[htbp]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
@@ -1063,7 +1063,7 @@ Model & Acc & MF1 & Acc & MF1 & Acc & MF1 & Acc & MF1 \\ \midrule
 \end{figure}
 
 \section{Computational Cost}
-Table~\ref{tab:time} gives the mean training times on Google Colab. They depend on the hardware assigned to each session and should be read as orders of magnitude. For the largest training set (five classes with SMOTE, 75{,}655 samples), Vote-XLCL needs 72\,s, which is roughly the sum of its four members. XGB alone needs 27\,s and LGBM 10\,s. Stack-LDXR needs 450\,s, about six times as long as Vote-XLCL, because each base learner is trained again in every fold. It is the most expensive model and one of the less accurate ones (Figure~\ref{fig:cost}).
+The mean training times are provided on Google Colab in Table~\ref{tab:time}. These are dependent on hardware assigned to each session, and must be considered as orders of magnitude. For the largest training set (five classes, SMOTE, 75,655 samples), the time for Vote-XLCL is about equal to the sum of its four members' times, 72\,s. XGB alone needs 27\,s and LGBM 10\,s. In the case of Stack-LDXR, each base learner is retrained in each fold, which takes 450\,s, compared to 60\,s for Vote-XLCL. This is the highest cost model and one of the less accurate (see Figure~\ref{fig:cost}).
 
 \begin{table}[htbp]
 \centering\small\caption{Mean training time in seconds over five seeds (Google Colab).}\label{tab:time}
@@ -1080,10 +1080,10 @@ Model & Binary, imbal. & Binary, SMOTE & Five-class, imbal. & Five-class, SMOTE 
 \caption{Mean accuracy against mean training time on the five-class task with SMOTE (five seeds). KNN only stores the training data, so its training time is close to zero.}\label{fig:cost}
 \end{figure}
 
-For a daily service, all these times are negligible, since the model would be retrained rarely and a prediction for 64 districts is a small batch. The cost matters more for research: the difference between one minute and seven minutes per fit decides how many seeds and configurations can be tested.
+In a daily service, such times are insignificant as the model would be retrained infrequently and a prediction for 64 districts is a small batch. The price is more relevant for research: minute to minute between one and seven minutes determines the number of seeds and configurations that can be tested.
 
 \section{Explainability with SHAP}
-SHAP~\cite{lundberg2017} assigns each feature its contribution to a prediction, based on Shapley values from game theory. Figure~\ref{fig:shap} shows the mean absolute SHAP values of the LGBM member of Vote-XLCL, computed on 2{,}000 test samples. In both tasks, today's \PM{2.5} dominates by a wide margin, which reflects the strong day-to-day persistence of pollution. The order of the following features differs. In the binary task they are today's AQI, rainfall, \PM{10}, wind speed and latitude. In the five-class task they are \PM{10}, today's AQI, rainfall, and the 3- and 7-day \PM{2.5} means. Rainfall is the most important weather variable in both, consistent with wet deposition. These drivers agree with the exploratory analysis (Figure~\ref{fig:box}) and with known atmospheric behaviour (RQ5).
+SHAP~\cite{lundberg2017} provides a contribution of each feature by considering Shapley values from game theory. The mean absolute SHAP values of LGBM in Vote-XLCL (computed on 2{,}000 test samples) are shown in Figure~\ref{fig:shap}. Today's \PM{2.5} is by far the largest in both tasks, reflecting the high degree of persistence of pollution on a day-to-day basis. The following features are not necessarily in order. The binary task they are in now is the AQI, rainfall, \PM{10}, wind speed and latitude. In the 5 class task they are \PM{10} today's AQI, rainfall, and 3 and 7 day \PM{2.5} means. In both, the most significant weather parameter is rainfall, as in the case of wet deposition. These drivers confirm the exploratory analysis (Figure~\ref{fig:box}) and the known behaviour of the atmosphere (RQ5).
 
 \begin{figure}[htbp]
 \centering
@@ -1092,17 +1092,17 @@ SHAP~\cite{lundberg2017} assigns each feature its contribution to a prediction, 
 \caption{Mean $|$SHAP$|$ feature importance (SMOTE training, LGBM member of Vote-XLCL, seed 96).}\label{fig:shap}
 \end{figure}
 
-Three details deserve attention. First, the importance of \PM{2.5} relative to the AQI is notable, because the target is an AQI category. The concentration carries more information than the index: in the compressed range between 55.5 and 150.4\,$\mu$g/m$^3$, two days with a similar AQI can differ widely in \PM{2.5}, and the day with the higher concentration is further from falling below the threshold. Second, location and season have little direct importance. Their information is already contained in the current pollution level, so one national model works without a strong dependence on the coordinates. Third, \PM{10} is the second most important feature in the five-class task, and its relation to \PM{2.5} is the one that changed in November 2024 (Section~\ref{sec:break}). A model that relies on it is more exposed to that break.
+There are three points to note. First note is the importance of \PM{2.5} in the context of the AQI, since the target is an AQI category. The concentration contains more information than the index: two days can have the same index but widely different \PM{2.5} concentrations in the compressed range between 55.5 and 150.4\,$\mu$g/m$^3$ and for every day whose concentration is higher, the distance to the threshold is further. Second, the direct importance of location and season are not to be overlooked. They already have information in the current pollution level, and thus one national model works without a strong dependence on the coordinates. Third, the 10th most important feature in the five-class task is the relation between \PM{10} and \PM{2.5} which was changed in November 2024 (Section~\ref{sec:break}). Any model which has to rely on it is more vulnerable to that break.
 
-The SHAP values were computed for the LGBM member only. They describe one of four members, and LR in particular may weight the features differently.
+Analysis of the SHAP values was performed only for the LGBM member. They refer to one of four members and LR in particular might give different weights to the features.
 
 \section{Summary of the Results}
 \begin{itemize}
-\item On the binary task, Vote-XLCL reaches 0.939 accuracy and is tied with LGBM. On the five-class task it reaches 0.844 and is tied with XGB.
-\item The gain over persistence is 4.4 and 10.2 accuracy points. GNB and KNN do not reach the baseline.
-\item Without SMOTE, the ensemble detects fewer Very Unhealthy+ days than persistence. With SMOTE it detects clearly more (81.3\% against 61.8\%).
-\item Practically all errors are between neighbouring classes, and they concentrate near the class boundaries and in the transition months.
-\item Stack-LDXR is the most expensive model and ranks between 9th and 15th in the individual runs.
+\item On the binary task, Vote-XLCL achieves 0.939 in accuracy, which is tied with LGBM. On the 5 class task it has 0.844, which is tied with XGB.
+\item The advantage of persist over accuracy is 4.4 and 10.2 accuracy points respectively. GNB and KNN do not get to baseline.
+\item Without SMOTE, the ensemble does not detect as many Very Unhealthy+ days as persistence. It is clearly better at identifying the presence of SMOTE (81.3\% versus 61.8\%).
+\item Nearly all errors are made between neighbouring classes, and focus on the months around the class boundaries.
+\item The most expensive model is Stack-LDXR, and it is in the 9th to 15th position in the individual runs.
 \end{itemize}
 
 %================ CHAPTER 6 ================
