@@ -5,11 +5,11 @@ For the full history and all the reasons behind decisions, see [`PROJECT_LOG.md`
 
 | | |
 |---|---|
-| **Last updated** | 2026-12-24 |
-| **Repository** | https://github.com/pshawon/aqi-bd (branch `main`) |
+| **Last updated** | 2026-12-30 |
+| **Repository** | https://github.com/pshawon/aqi-bd (branch `main`; the reworded thesis is on branch `humanize`, not merged yet) |
 | **Local folder** | `~/AQIResearch` (MacBook Air M2) |
-| **Latest commit when written** | resume docs commit (after `5af3c58`); run `git log` for the newest |
-| **Stage** | ✅ Experiments finished · ✅ Conference draft (6 pages) · ✅ Thesis draft (87 pages) · ⏳ Author details, literature review, reference checks |
+| **Latest commit when written** | thesis rebuild on `humanize` (after `223ecad`); run `git log` for the newest |
+| **Stage** | ✅ Experiments finished · ✅ Conference draft (6 pages) · ✅ Thesis draft (89 pages, all 7 chapters reworded) · ⏳ Author details, literature review, reference checks |
 
 ---
 
@@ -34,7 +34,7 @@ Test set: all of 2025 (23,360 district-days). Mean ± std accuracy over 5 seeds 
 | File | What it is | Status |
 |---|---|---|
 | `paper/main.pdf` (`main.tex`) | 6-page IEEE conference paper | Draft complete; needs author names |
-| `paper/thesis.pdf` (`thesis.tex`) | 87-page thesis (7 chapters + appendices) | Draft complete; needs title-page details |
+| `paper/thesis.pdf` (`thesis.tex`) | 89-page thesis (7 chapters + appendices) | Reworded on `humanize`; needs the fixes in step 2c and title-page details |
 | `RESULTS.md` | Results summary | Final |
 | GitHub repository | Code, data, results and figures | Up to date |
 
@@ -42,6 +42,17 @@ Test set: all of 2025 (23,360 district-days). Mean ± std accuracy over 5 seeds 
 - [ ] **1. Fill in the placeholders.** `paper/main.tex`: author names and affiliations. `paper/thesis.tex`: student name, ID, supervisor, department, university, date and acknowledgement (search for `[`).
 - [ ] **2. Verify the references.** Follow the checklist in [`docs/REFERENCES.md`](docs/REFERENCES.md). Most method references now match Crossref; a few are still open.
 - [ ] **2b. Bring `paper/main.tex` in line with the thesis:** the SHAP order (PM10 is second only in the five-class task), the CAMS break of 12 Nov 2024, the 55 distinct pollution series, and the `dhakaaqi2026` entry.
+- [ ] **2c. Fix facts that the rewording changed in `paper/thesis.tex`** before merging `humanize` (compare with `git diff main humanize -- paper/thesis.tex`; line numbers as of 2026-12-30). This list is not a full proofread:
+  - line 61: "811 days or 701 days in each year" is wrong (366 days in 2024, 365 in 2023 and 2025).
+  - line 63: persistence recall is 61.8% and the ensemble without SMOTE 29.8%; the text gives 63.2% and 61.8%. It also says tuned XGB has the best five-class AUC; Vote-XLCL does.
+  - line 118: Dhaka is the third most polluted *capital*, not the most polluted city; "more than 24 hours per day" is impossible.
+  - line 297: Xu et al. forecast air quality, not traffic volume; the citation for Tırınk is missing there.
+  - line 650: "number of students" should be samples, and one sentence is repeated.
+  - line 963: persistence recall is 61.8%, not 75.3%.
+  - line 1003: 2 of 3,663 errors is 0.05% and 1 of 3,876 is 0.03%, not 0.02.
+  - line 1005: the 713 Unhealthy days were predicted as USG, an error towards too *little* caution.
+  - line 1103: "identifying the presence of SMOTE" should be detecting Very Unhealthy+ days with SMOTE.
+  - line 1176: tuned XGB does beat persistence; it was Vote-XLCL that it did not consistently beat.
 - [ ] **3. Read the newly cited papers.** The thesis now cites 17 more sources (`docs/REFERENCES.md`, section C); most were checked by metadata and abstract only. Cite only papers you have actually read.
 - [ ] **4. Choose a venue** (ECCE, ICCIT, ICECTE, ICREST, STI or QPAIN). Check the page limit, whether review is double-blind (if so, hide the GitHub link) and the AI-disclosure policy.
 - [ ] **5. Get feedback from your supervisor or a co-author.**
