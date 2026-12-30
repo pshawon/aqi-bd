@@ -5,11 +5,11 @@ For the full history and all the reasons behind decisions, see [`PROJECT_LOG.md`
 
 | | |
 |---|---|
-| **Last updated** | 2026-12-24 |
-| **Repository** | https://github.com/pshawon/aqi-bd (branch `main`) |
+| **Last updated** | 2026-12-30 |
+| **Repository** | https://github.com/pshawon/aqi-bd (branch `main`; the reworded thesis is on branch `humanize`, not merged yet) |
 | **Local folder** | `~/AQIResearch` (MacBook Air M2) |
-| **Latest commit when written** | resume docs commit (after `5af3c58`); run `git log` for the newest |
-| **Stage** | ✅ Experiments finished · ✅ Conference draft (6 pages) · ✅ Thesis draft (87 pages) · ⏳ Author details, literature review, reference checks |
+| **Latest commit when written** | thesis rebuild on `humanize` (after `223ecad`); run `git log` for the newest |
+| **Stage** | ✅ Experiments finished · ✅ Conference draft (6 pages) · ✅ Thesis draft (89 pages, all 7 chapters reworded) · ⏳ Author details, literature review, reference checks |
 
 ---
 
@@ -34,7 +34,7 @@ Test set: all of 2025 (23,360 district-days). Mean ± std accuracy over 5 seeds 
 | File | What it is | Status |
 |---|---|---|
 | `paper/main.pdf` (`main.tex`) | 6-page IEEE conference paper | Draft complete; needs author names |
-| `paper/thesis.pdf` (`thesis.tex`) | 87-page thesis (7 chapters + appendices) | Draft complete; needs title-page details |
+| `paper/thesis.pdf` (`thesis.tex`) | 89-page thesis (7 chapters + appendices) | Reworded on `humanize`; needs a proofread (step 2c) and title-page details |
 | `RESULTS.md` | Results summary | Final |
 | GitHub repository | Code, data, results and figures | Up to date |
 
@@ -42,6 +42,7 @@ Test set: all of 2025 (23,360 district-days). Mean ± std accuracy over 5 seeds 
 - [ ] **1. Fill in the placeholders.** `paper/main.tex`: author names and affiliations. `paper/thesis.tex`: student name, ID, supervisor, department, university, date and acknowledgement (search for `[`).
 - [ ] **2. Verify the references.** Follow the checklist in [`docs/REFERENCES.md`](docs/REFERENCES.md). Most method references now match Crossref; a few are still open.
 - [ ] **2b. Bring `paper/main.tex` in line with the thesis:** the SHAP order (PM10 is second only in the five-class task), the CAMS break of 12 Nov 2024, the 55 distinct pollution series, and the `dhakaaqi2026` entry.
+- [x] **2c. Fix facts that the rewording changed in `paper/thesis.tex`:** done 2026-12-30 (abstract, chapters 1, 2, 4-7). Still open: the missing `\cite{tirink2025}` in the "International studies" paragraph, a repeated sentence below the SMOTE equation, and a full proofread before merging `humanize`.
 - [ ] **3. Read the newly cited papers.** The thesis now cites 17 more sources (`docs/REFERENCES.md`, section C); most were checked by metadata and abstract only. Cite only papers you have actually read.
 - [ ] **4. Choose a venue** (ECCE, ICCIT, ICECTE, ICREST, STI or QPAIN). Check the page limit, whether review is double-blind (if so, hide the GitHub link) and the AI-disclosure policy.
 - [ ] **5. Get feedback from your supervisor or a co-author.**

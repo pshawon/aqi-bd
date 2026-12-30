@@ -9,7 +9,7 @@ Last updated: 2026-12-24
 ---
 
 ## 1. Project in one paragraph
-This project predicts **tomorrow's** US-EPA AQI category for all **64 districts of Bangladesh**. It follows the process of the reference paper *"Towards Efficient and Scalable Ensemble ML Models for Lung Cancer Diagnosis"* (Paul et al., ECCE 2025): a binary and a multi-class task, imbalanced vs SMOTE training, 11+ baseline models and an ensemble. The method is made stricter than the reference paper so that the results hold up in peer review. The outputs are a 6-page IEEE draft (`paper/main.pdf`) and an 87-page thesis version (`paper/thesis.pdf`).
+This project predicts **tomorrow's** US-EPA AQI category for all **64 districts of Bangladesh**. It follows the process of the reference paper *"Towards Efficient and Scalable Ensemble ML Models for Lung Cancer Diagnosis"* (Paul et al., ECCE 2025): a binary and a multi-class task, imbalanced vs SMOTE training, 11+ baseline models and an ensemble. The method is made stricter than the reference paper so that the results hold up in peer review. The outputs are a 6-page IEEE draft (`paper/main.pdf`) and an 89-page thesis version (`paper/thesis.pdf`).
 
 ## 2. Resume in 5 minutes
 ```bash
@@ -71,7 +71,7 @@ Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RES
 | `results/` | `table_*.csv`, `cm_*.png`, `roc_*.png`, `shap_*.png`, `summary.json` (class counts, feature list) |
 | `results_selection.txt` | 2024 validation scores used to choose Vote-XLCL |
 | `figures/` | Fig. 1 pipeline, Fig. 2 Vote-XLCL, monthly AQI, district map, class distribution, model comparison |
-| `paper/thesis.tex`, `paper/thesis.pdf`, `thesis_figures.py`, `figures/thesis/` | Thesis-style long version (87 pages) and its extra figures |
+| `paper/thesis.tex`, `paper/thesis.pdf`, `thesis_figures.py`, `figures/thesis/` | Thesis-style long version (89 pages) and its extra figures |
 | `paper/main.tex`, `paper/main.pdf` | 6-page IEEE draft; the tables are pulled in from `paper/tables/*.tex` |
 | `Bangladesh_64Districts_weather_Data/` | Dataset (64 CSVs), CC BY 4.0, Karim 2026, DOI 10.17632/rd5cdx9shp.1 |
 | `README.md` / `RESULTS.md` / `PAPER_GUIDE.md` | Overview, results summary, section-by-section writing guide |
@@ -93,6 +93,7 @@ Mean ± std accuracy over seeds 96, 7, 42, 123 and 2025. Full tables are in `RES
 13. 2026-12-21: wrote a **thesis-style version** (`paper/thesis.tex` → `thesis.pdf`, 46 pages): title page, declaration and acknowledgement placeholders, abstract, abbreviations, 7 chapters (Introduction with RQ1–RQ5; Background and literature with a comparison table; Study area and data with EDA; Methodology with equations; Results; Discussion; Conclusion) and appendices (five-seed tables, reproducibility). New `thesis_figures.py` (plots only, no training) adds the correlation heatmap, boxplots by next-day class, district×month heatmap, class share by year, tuning progress, seed stability, plus the McNemar and descriptive-statistics tables. Added well-known method references (Breiman, Friedman, Freund–Schapire, Cover–Hart, Cortes–Vapnik, Platt, Rumelhart, Hyndman, He–Garcia, Bergstra–Bengio, Matthews, Cohen, Fawcett, Dietterich 2000, Inness/CAMS) **from memory: verify these before submitting**.
 14. 2026-12-21: added resume docs: `RESUME.md` (start here), `CLAUDE.md` (rules auto-loaded by Claude Code), `CHANGELOG.md`, `docs/REFERENCES.md`; refreshed this log, README and PAPER_GUIDE.
 15. 2026-12-24: extended the thesis from 46 to 87 pages without any training. `thesis_figures.py` gained `extended()` (16 figures, 9 tables; the confusion matrices are transcribed from `results/cm_*.png` and asserted against the CSVs). **Findings to remember:** (a) the PM2.5/PM10 ratio jumps from about 0.7 to 0.96 on 12-13 Nov 2024, the day CAMS moved to IFS cycle 49R1, so 93% of the training data are from before the break and the whole test year is after it; (b) 17 districts share a CAMS grid cell, giving 55 distinct pollution series, so the McNemar p-values are optimistic; (c) without SMOTE, Vote-XLCL finds fewer Very Unhealthy+ days than persistence (29.8% vs 61.8%); (d) dataset PM2.5 is about 1/4 to 3/4 of published ground values; (e) the AQI uses the pre-2024 EPA breakpoints. No model was changed in response. `paper/main.tex` has not been updated with these points.
+16. 2026-12-30: the wording of all seven thesis chapters was revised on branch `humanize` (27-30 Dec) and the thesis rebuilt (89 pages, clean build). No training, tables or figures changed. A comparison with `main` found numbers and statements altered by the rewording; the ones found were then corrected at the user's request, with no other rewording. What is still open is in `RESUME.md`, step 2c.
 
 ## 7. TODO (in priority order)
 - [ ] **Author names and affiliations** in `paper/main.tex`, and the title-page placeholders (student, ID, supervisor, department, university, date, acknowledgement) in `paper/thesis.tex`.

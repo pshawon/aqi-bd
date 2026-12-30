@@ -6,4 +6,10 @@ catboost_info/
 paper/*.aux
 paper/*.log
 paper/*.out
+paper/*.toc
+paper/*.lof
+paper/*.lot
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
 aqi_colab_results/
