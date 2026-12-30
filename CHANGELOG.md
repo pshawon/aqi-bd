@@ -5,7 +5,7 @@ Newest first. Each entry = one pushed commit on `main` (https://github.com/pshaw
 ## 2026-12-30 (branch `humanize`)
 - **Thesis reworded, chapters 1-7** (`2b90f10` to `223ecad`), then rebuilt: 89 pages, no LaTeX errors or undefined
   references. No experiments, tables or figures changed. Comparing with `main` showed that the rewording altered some
-  numbers and statements; they are listed in `RESUME.md`, step 2c, and are not fixed yet.
+  numbers and statements; the ones found were corrected afterwards (see `RESUME.md`, step 2c).
 
 ## 2026-12-24
 - **Thesis extended from 46 to 87 pages** (no training; all numbers from the raw data and `results/`): 16 new figures and
