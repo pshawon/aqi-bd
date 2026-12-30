@@ -1173,35 +1173,35 @@ The error rates are represented by simple statements. In binary model with SMOTE
 \chapter{Conclusion and Future Work}\label{ch:conclusion}
 
 \section{Conclusion}
-This thesis developed a leakage-free framework for predicting the next day's AQI category in all 64 districts of Bangladesh. The data were 70{,}144 district-days from 2023 to 2025. The models were tested on a full unseen year, at two label scales and with and without class balancing, over five random seeds. The proposed Vote-XLCL soft-voting ensemble was the only model that ranked in the top two in all 20 runs. It reached 0.939 accuracy and 0.986 AUC on the binary task and 0.844 accuracy and 0.977 AUC on the five-class task. It beat the persistence baseline by 4--10 accuracy points, and was matched, but not consistently beaten, by a tuned XGBoost on the five-class task. SMOTE raised the detection of Very Unhealthy days from 29.8\% to 81.3\%. SHAP analysis showed that the model relies on physically plausible drivers, and the spatial analysis revealed a strong north-west to south-east pollution gradient. The stacking design transferred from medical diagnosis did not transfer well. This is a useful caution for re-using ensemble designs across domains.
+In this thesis, a leakage free system was proposed to predict the next day AQI category in all 64 districts of Bangladesh. The data were 70{,}144 district-days from 2023 to 2025. The models were tested on a full unseen year, at two label scales and with and without class balancing, over five random seeds. The proposed Vote-XLCL soft-voting ensemble was the only model that ranked in the top two in all 20 runs. It achieved the accuracy of 0.939 and AUC of 0.986 for the binary task and 0.844 accuracy, 0.977 AUC for the five class task. The tuned XGBoost model got the same accuracy as it on the five-class task, but it was not consistently outperforming the persistence baseline; it beat the persistence baseline by 4--10 accuracy points. The detection of Very Unhealthy days increased from 29.8\% to 81.3\% with SMOTE. The SHAP analysis confirmed that the model is built around plausible drivers and the spatial analysis indicated a significant north-west to south-east pollution gradient. The design of stacking did not translate to medical diagnosis. This is a good note to take when re-using ensemble designs over domains.
 
-Two findings go beyond the comparison of models. Without class balancing, the most accurate ensemble detected fewer very unhealthy days than the naive forecast (29.8\% against 61.8\%). Overall accuracy is therefore not a sufficient basis for choosing a model for health warnings. The data analysis also showed that the source data changed on 12 November 2024, on the day of an upgrade of the CAMS model, and that 17 of the 64 districts share their pollution values with a neighbour. Neither property is visible in the usual checks for missing values and duplicate rows.
+Beyond the comparison of models there are two findings. If no class balancing is performed, the most accurate ensemble detected a smaller proportion of very unhealthy days (29.8\% compared to 61.8\% for the naive forecast). The overall accuracy is, therefore, not enough to select a model for use in health warnings. The data analysis also revealed that the pollution data was updated on 12 November 2024, the day of the update of the CAMS model, and that 17 of the 64 districts exchange pollution data with a neighbour. There is no indication of either of these properties in the typical checks for missing values and duplicate rows.
 
 \section{Recommendations}
 For researchers working on air-quality prediction:
 \begin{itemize}
-\item Report a persistence baseline next to every model, and the results for each class next to the overall accuracy.
-\item State explicitly at what time each input becomes available, and split the data by time.
-\item Check model-derived data for shared grid cells and for changes of the model version.
+\item Report a persistence baseline next to each model, and results for each class next to the overall accuracy.
+\item Explicitly identify the dates when each input is available; partition the data by date.
+\item Compare model-derived data for common grid cells and for changes in the model version.
 \end{itemize}
 For authorities and developers of warning services:
 \begin{itemize}
-\item Train for the rare severe days on purpose, by balancing or by a lower threshold, and accept some additional false alarms.
-\item Extend regular ground monitoring in the north-west, where the data indicate the most frequent unhealthy days and where they should be verified.
-\item Pay particular attention to March and to October--November, when conditions change quickly and the assumption that tomorrow will be like today is least reliable.
+\item Practice on the rare days it gets really bad, on purpose, by balancing, or by a lower threshold, and allow for some extra false alarms.
+\item Continue regular ground monitoring in the north-west where unhealthy days have been observed to be the most common and where the monitoring needs to be confirmed.
+\item Be especially mindful of March and October/November where things can rapidly shift and the certainty that tomorrow will be like today is lower.
 \end{itemize}
 
 \section{Future Work}
 \begin{itemize}
-\item \textbf{Spatial models:} graph neural networks or spatial features that share information between neighbouring districts.
-\item \textbf{Longer horizons:} predicting 2--7 days ahead, using weather forecasts as inputs.
-\item \textbf{Handling the data break:} training on data from after November 2024, correcting the older \PM{10} values, or testing models without \PM{10}, with a new and unseen test period.
-\item \textbf{Probability forecasts:} checking and correcting the calibration, and choosing thresholds from the costs of false alarms and missed days.
-\item \textbf{Ordinal methods:} models that use the order of the classes, since nearly all errors are between neighbours.
-\item \textbf{Ground truth:} validating against and combining with ground-monitor data from the Department of Environment.
-\item \textbf{More inputs:} satellite aerosol optical depth, humidity, boundary-layer height, fire counts and brick-kiln locations.
-\item \textbf{Deep sequence models:} LSTM or temporal fusion transformers, compared fairly under the same leakage-free protocol.
-\item \textbf{Deployment:} a public web or mobile early-warning service for all districts.
+\item \textbf{Spatial models:} graph neural networks or spatial features that communicate between neighbouring districts.
+\item \textbf{Longer horizons:} predicting 2--7 days ahead, with weather forecasts as input.
+\item \textbf{Handling the data break:} Training on data after November 2024, correcting the old \PM{10} values, or testing models on data not containing \PM{10} with a new and unseen test period.
+\item \textbf{Probability forecasts:} Checking and correcting the calibration, and selecting threshold values from a cost of false alarm / missed days tradeoff.
+\item \textbf{Ordinal methods:} models that take into consideration the order of the classes, because almost all errors are between neighbours.
+\item \textbf{Ground truth:} checking and linking with ground-monitored data from the Department of Environment.
+\item \textbf{More inputs:} satellite aerosol optical depth, humidity, boundary-layer height, fire counts and position of brick kilns.
+\item \textbf{Deep sequence models:} LSTM or temporal fusion transformers, comparatively under a leakage-free protocol.
+\item \textbf{Deployment:} An early-warning system for all districts public web or mobile application.
 \end{itemize}
 
 %================ REFERENCES ================
